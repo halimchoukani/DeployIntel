@@ -157,7 +157,7 @@ export function DeploymentsTab({ project }: DeploymentsTabProps) {
       case "Staging":
         return "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800";
       default:
-        return "bg-zinc-100 dark:bg-zinc-800 text-muted-foreground dark:text-zinc-300 border-zinc-200 dark:border-zinc-700";
+        return "bg-muted text-muted-foreground border border-card-border";
     }
   };
 
@@ -185,13 +185,13 @@ export function DeploymentsTab({ project }: DeploymentsTabProps) {
         {/* Search & Decision Dropdown */}
         <div className="flex items-center gap-3">
           <div className="relative w-full md:w-64">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder="Filter by commit or author..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-8.5 pl-8.5 pr-3 text-xs bg-muted/40 border border-card-border rounded-xl outline-none text-foreground focus:border-[#5850ec] focus:ring-2 focus:ring-[#5850ec]/10 transition-all placeholder:text-zinc-400"
+              className="w-full h-8.5 pl-8.5 pr-3 text-xs bg-muted/40 border border-card-border rounded-xl outline-none text-foreground focus:border-[#5850ec] focus:ring-2 focus:ring-[#5850ec]/10 transition-all placeholder:text-muted-foreground"
             />
           </div>
 
@@ -226,7 +226,7 @@ export function DeploymentsTab({ project }: DeploymentsTabProps) {
           <tbody className="divide-y divide-card-border text-xs">
             {filteredDeployments.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-zinc-400">
+                <td colSpan={8} className="py-12 text-center text-muted-foreground">
                   No deployments matching current criteria.
                 </td>
               </tr>
@@ -299,7 +299,7 @@ export function DeploymentsTab({ project }: DeploymentsTabProps) {
                   </td>
 
                   {/* Time */}
-                  <td className="py-4 px-4 text-right whitespace-nowrap text-zinc-400">
+                  <td className="py-4 px-4 text-right whitespace-nowrap text-muted-foreground">
                     {dep.timeAgo}
                   </td>
 
@@ -325,20 +325,20 @@ export function DeploymentsTab({ project }: DeploymentsTabProps) {
 
       {/* Deployment Audit Drawer / Modal preview */}
       {selectedDep && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-card text-foreground rounded-2xl border border-card-border shadow-2xl max-w-xl w-full p-6 space-y-5">
             <div className="flex items-start justify-between border-b border-card-border pb-4">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-mono font-bold text-muted-foreground">{selectedDep.commitHash}</span>
-                  <span className="text-zinc-300">•</span>
+                  <span className="text-muted-foreground">•</span>
                   <span className="text-xs font-bold text-foreground">{selectedDep.version}</span>
                 </div>
                 <h3 className="text-base font-bold text-foreground mt-1">{selectedDep.commitMessage}</h3>
               </div>
               <button
                 onClick={() => setSelectedDep(null)}
-                className="text-zinc-400 hover:text-muted-foreground p-1 rounded-lg hover:bg-muted"
+                className="text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted"
               >
                 ✕
               </button>
@@ -346,11 +346,11 @@ export function DeploymentsTab({ project }: DeploymentsTabProps) {
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="bg-muted/40 p-3 rounded-xl border border-card-border">
-                <p className="text-zinc-400 font-medium">Gate Decision</p>
+                <p className="text-muted-foreground font-medium">Gate Decision</p>
                 <div className="mt-1">{getDecisionBadge(selectedDep.gateDecision)}</div>
               </div>
               <div className="bg-muted/40 p-3 rounded-xl border border-card-border">
-                <p className="text-zinc-400 font-medium">Risk Score</p>
+                <p className="text-muted-foreground font-medium">Risk Score</p>
                 <p className="text-lg font-bold text-foreground mt-0.5">{selectedDep.riskScore} / 100</p>
               </div>
             </div>

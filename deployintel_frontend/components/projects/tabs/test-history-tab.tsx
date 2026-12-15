@@ -322,7 +322,7 @@ export function TestHistoryTab({ project, onTriggerGateCheck }: TestHistoryTabPr
             return (
               <div
                 key={run.id}
-                className="bg-card rounded-2xl border border-card-border shadow-xs overflow-hidden transition-all hover:border-zinc-400 dark:hover:border-zinc-600"
+                className="bg-card rounded-2xl border border-card-border shadow-xs overflow-hidden transition-all hover:border-card-border/50"
               >
                 {/* Header row */}
                 <div
@@ -361,7 +361,7 @@ export function TestHistoryTab({ project, onTriggerGateCheck }: TestHistoryTabPr
                             {run.branch}
                           </span>
                         )}
-                        <span className="text-zinc-300 dark:text-zinc-700">•</span>
+                        <span className="text-muted-foreground">•</span>
                         <span>
                           Run ID: <span className="font-mono text-muted-foreground">{run.id.slice(0, 8)}...</span>
                         </span>
@@ -395,7 +395,7 @@ export function TestHistoryTab({ project, onTriggerGateCheck }: TestHistoryTabPr
                         e.stopPropagation();
                         setExpandedRunId(isExpanded ? null : run.id);
                       }}
-                      className="p-1.5 rounded-lg bg-muted hover:bg-zinc-200 dark:hover:bg-zinc-700 text-muted-foreground hover:text-foreground transition-colors"
+                      className="p-1.5 rounded-lg bg-muted hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors"
                       title={isExpanded ? "Collapse" : "Expand"}
                     >
                       {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}

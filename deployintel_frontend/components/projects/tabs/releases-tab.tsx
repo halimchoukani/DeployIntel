@@ -50,7 +50,7 @@ function envBadge(env: ReleaseEnvironment) {
     STAGING: "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800",
     DEVELOPMENT: "bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800",
   };
-  return map[env] ?? "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700";
+  return map[env] ?? "bg-muted text-muted-foreground border border-card-border";
 }
 
 function statusIcon(status: ReleaseStatus) {
@@ -62,7 +62,7 @@ function statusIcon(status: ReleaseStatus) {
     case "BLOCKED":
       return <Ban className="w-4 h-4 text-red-600" />;
     case "DRAFT":
-      return <Package className="w-4 h-4 text-zinc-400" />;
+      return <Package className="w-4 h-4 text-muted-foreground" />;
     default:
       return <Loader2 className="w-4 h-4 text-amber-500 animate-spin" />;
   }
@@ -73,10 +73,10 @@ function statusLabel(status: ReleaseStatus) {
     SUCCESS: { label: "Success", cls: "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800" },
     FAILED:  { label: "Failed",  cls: "text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800" },
     BLOCKED: { label: "Blocked", cls: "text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800" },
-    DRAFT:   { label: "Draft",   cls: "text-muted-foreground bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" },
+    DRAFT:   { label: "Draft",   cls: "text-muted-foreground bg-muted border border-card-border" },
     PENDING: { label: "Pending", cls: "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800" },
   };
-  const s = map[status] ?? { label: status, cls: "text-muted-foreground bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" };
+  const s = map[status] ?? { label: status, cls: "text-muted-foreground bg-muted border border-card-border" };
   return (
     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${s.cls}`}>
       {statusIcon(status)}
@@ -111,7 +111,7 @@ function testVerdictBadge(verdict?: string) {
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] text-zinc-400 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] text-muted-foreground bg-muted border border-card-border">
           Not Run
         </span>
       );
@@ -286,13 +286,13 @@ function ScoreBar({ label, value, icon, weight }: { label: string; value: number
       </div>
 
       {/* Bullet Chart with qualitative ranges */}
-      <div className="relative h-2 bg-zinc-100 rounded-full overflow-hidden">
+      <div className="relative h-2 bg-muted rounded-full overflow-hidden">
         {/* Qualitative ranges (poor/fair/good) */}
         <div className="absolute inset-0 flex">
-          <div className="bg-red-100" style={{ width: `${poorEnd}%` }} />
-          <div className="bg-amber-100" style={{ width: `${fairEnd - poorEnd}%` }} />
-          <div className="bg-emerald-100" style={{ width: `${goodEnd - fairEnd}%` }} />
-          <div className="bg-emerald-50" style={{ width: `${100 - goodEnd}%` }} />
+          <div className="bg-red-50 dark:bg-red-950/30" style={{ width: `${poorEnd}%` }} />
+          <div className="bg-amber-50 dark:bg-amber-950/30" style={{ width: `${fairEnd - poorEnd}%` }} />
+          <div className="bg-emerald-50 dark:bg-emerald-950/30" style={{ width: `${goodEnd - fairEnd}%` }} />
+          <div className="bg-emerald-50/50 dark:bg-emerald-950/10" style={{ width: `${100 - goodEnd}%` }} />
         </div>
 
         {/* Performance bar */}
@@ -315,7 +315,7 @@ function ScoreBar({ label, value, icon, weight }: { label: string; value: number
       </div>
 
       {/* Range labels */}
-      <div className="flex justify-between text-[9px] text-zinc-400">
+      <div className="flex justify-between text-[9px] text-muted-foreground">
         <span>Critical {"<"}40</span>
         <span>High 40–59</span>
         <span>Medium 60–79</span>
@@ -330,18 +330,17 @@ function CompactBulletChart({ score, label, weight }: { score: number; label: st
   const pct = Math.min(100, Math.max(0, score));
   const color = pct >= 80 ? "emerald" : pct >= 60 ? "amber" : pct >= 40 ? "orange" : "red";
   const barColor = `bg-${color}-500`;
-  const trackColor = `bg-${color}-100`;
 
   return (
     <div className="flex items-center gap-2 min-w-[140px]">
-      <span className="text-[11px] font-medium text-zinc-600 w-24 truncate">{label}</span>
-      <div className="flex-1 h-1.5 bg-zinc-100 rounded-full overflow-hidden relative">
+      <span className="text-[11px] font-medium text-muted-foreground w-24 truncate">{label}</span>
+      <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden relative">
         <div className={`h-full rounded-full ${barColor} transition-all duration-500`} style={{ width: `${pct}%` }} />
         <div className="absolute top-0 bottom-0 w-px bg-amber-500/60" style={{ left: '60%' }} />
         <div className="absolute top-0 bottom-0 w-px bg-emerald-500/60" style={{ left: '80%' }} />
       </div>
       <span className={`text-[11px] font-bold text-${color}-600 w-8 text-right`}>{Math.round(pct)}</span>
-      {weight && <span className="text-[10px] text-zinc-400 font-mono w-12 text-right">{weight}</span>}
+      {weight && <span className="text-[10px] text-muted-foreground font-mono w-12 text-right">{weight}</span>}
     </div>
   );
 }
@@ -399,7 +398,7 @@ function RiskFactorCard({
           </div>
           <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{description}</p>
           {weight && (
-            <span className="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-mono text-zinc-400 bg-zinc-50 rounded">
+            <span className="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-mono text-muted-foreground bg-muted rounded">
               Weight: {weight}
             </span>
           )}
@@ -408,9 +407,9 @@ function RiskFactorCard({
               {findings.critical > 0 && <span className="px-1.5 py-0.5 rounded bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200/60 dark:border-red-800 font-medium">{findings.critical} Critical</span>}
               {findings.high > 0 && <span className="px-1.5 py-0.5 rounded bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800 font-medium">{findings.high} High</span>}
               {findings.medium > 0 && <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800 font-medium">{findings.medium} Medium</span>}
-              {findings.low > 0 && <span className="px-1.5 py-0.5 rounded bg-zinc-50 text-foreground font-medium">{findings.low} Low</span>}
+              {findings.low > 0 && <span className="px-1.5 py-0.5 rounded bg-muted text-foreground font-medium">{findings.low} Low</span>}
               {(findings.critical + findings.high + findings.medium + findings.low) === 0 && (
-                <span className="text-zinc-400">No findings</span>
+                <span className="text-muted-foreground">No findings</span>
               )}
             </div>
           )}
@@ -490,7 +489,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-24 gap-3">
-        <div className="w-6 h-6 border-2 border-zinc-200 border-t-[#5850ec] rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-card-border border-t-[#5850ec] rounded-full animate-spin" />
         <p className="text-xs text-muted-foreground font-medium">Loading releases…</p>
       </div>
     );
@@ -501,7 +500,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
       <div className="flex flex-col items-center justify-center py-24 gap-3 text-center">
         <AlertCircle className="w-8 h-8 text-rose-400" />
         <p className="text-sm font-semibold text-foreground">Could not load releases</p>
-        <p className="text-xs text-zinc-400 max-w-xs">{(error as Error).message}</p>
+        <p className="text-xs text-muted-foreground max-w-xs">{(error as Error).message}</p>
         <button onClick={() => refetch()} className="mt-2 text-xs font-semibold text-[#5850ec] hover:underline">
           Retry
         </button>
@@ -517,7 +516,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
         </div>
         <div>
           <p className="text-sm font-bold text-foreground">No releases yet</p>
-          <p className="text-xs text-zinc-400 mt-1 max-w-sm">
+          <p className="text-xs text-muted-foreground mt-1 max-w-sm">
             Releases trigger automatic security (Semgrep) and performance (k6) gate checks. A composite risk score determines PASS or BLOCK.
           </p>
         </div>
@@ -574,7 +573,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
       <div className="bg-card text-foreground rounded-2xl border border-card-border shadow-xs overflow-hidden">
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b border-card-border bg-muted/40 text-[11px] font-semibold text-zinc-400 uppercase tracking-wide">
+            <tr className="border-b border-card-border bg-muted/40 text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
               <th className="py-3 px-5 text-left">Version</th>
               <th className="py-3 px-4 text-left">Environment</th>
               <th className="py-3 px-4 text-left">Risk Score</th>
@@ -589,7 +588,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
           <tbody className="divide-y divide-card-border">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-12 text-center text-zinc-400 text-xs">
+                <td colSpan={9} className="py-12 text-center text-muted-foreground text-xs">
                   No releases matching the selected environment.
                 </td>
               </tr>
@@ -659,7 +658,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
                         })()}
                       </div>
                     ) : (
-                      <span className="text-zinc-300 text-[11px]">
+                      <span className="text-muted-foreground text-[11px]">
                         {release.status === "PENDING" ? (
                           <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin inline" />
                         ) : "—"}
@@ -681,7 +680,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
 
                   {/* Commit SHA */}
                   <td className="py-4 px-4 whitespace-nowrap">
-                    <span className="font-mono text-[11px] bg-zinc-100 text-zinc-600 px-1.5 py-0.5 rounded">
+                    <span className="font-mono text-[11px] bg-muted text-foreground px-1.5 py-0.5 rounded">
                       {shortSha(release.commitSha)}
                     </span>
                   </td>
@@ -691,22 +690,22 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
                     <div className="flex items-center gap-1.5 text-muted-foreground">
                       {release.tag ? (
                         <>
-                          <Tag className="w-3 h-3 text-zinc-400" />
+                          <Tag className="w-3 h-3 text-muted-foreground" />
                           <span className="font-mono">{release.tag}</span>
                         </>
                       ) : release.branch ? (
                         <>
-                          <GitBranch className="w-3 h-3 text-zinc-400" />
+                          <GitBranch className="w-3 h-3 text-muted-foreground" />
                           <span className="font-mono">{release.branch}</span>
                         </>
                       ) : (
-                        <span className="text-zinc-300">—</span>
+                        <span className="text-muted-foreground">—</span>
                       )}
                     </div>
                   </td>
 
                   {/* Time */}
-                  <td className="py-4 px-4 text-right whitespace-nowrap text-zinc-400">
+                  <td className="py-4 px-4 text-right whitespace-nowrap text-muted-foreground">
                     <div className="flex items-center justify-end gap-1">
                       <Clock className="w-3 h-3" />
                       {timeAgo(release.createdAt)}
@@ -733,7 +732,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
       {/* ── Detail modal ──────────────────────────────────────────────────────── */}
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
           role="dialog"
           aria-modal="true"
           aria-labelledby="release-modal-title"
@@ -780,13 +779,13 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
                   <Tag className="w-5 h-5 text-[#5850ec]" />
                 </div>
                 <div>
-                  <p className="text-xs text-zinc-400 font-medium">Release Overview</p>
+                  <p className="text-xs text-muted-foreground font-medium">Release Overview</p>
                   <h2 id="release-modal-title" className="text-base font-bold text-foreground">{selected.versionNumber}</h2>
                 </div>
               </div>
               <button
                 onClick={() => setSelected(null)}
-                className="text-zinc-400 hover:text-zinc-600 p-1.5 rounded-lg hover:bg-zinc-100 transition-colors focus:outline-none focus:ring-2 focus:ring-[#5850ec] focus:ring-offset-2"
+                className="text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted transition-colors focus:outline-none focus:ring-2 focus:ring-[#5850ec] focus:ring-offset-2 focus:ring-offset-background"
                 aria-label="Close release details"
               >
                 <X className="w-4 h-4" />
@@ -797,10 +796,10 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
             {selected.compositeScore != null ? (
               <div className={`rounded-2xl border p-5 ${
                 selected.deploymentDecision === "BLOCK"
-                  ? "bg-red-50 border-red-200"
+                  ? "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900"
                   : selected.deploymentDecision === "WARN"
-                  ? "bg-amber-50 border-amber-200"
-                  : "bg-emerald-50 border-emerald-200"
+                  ? "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900"
+                  : "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900"
               }`}>
                 <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
                   {/* Gauge */}
@@ -823,7 +822,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
                       </p>
 
                       {/* Formula & thresholds */}
-                      <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-zinc-400">
+                      <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-muted-foreground">
                         <span className="font-mono bg-muted px-2 py-0.5 rounded border border-card-border">
                           composite = sec×0.40 + perf×0.35 + tests×0.15 + reg×0.10
                         </span>
@@ -871,15 +870,15 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
                     <Loader2 className="w-5 h-5 text-amber-500 animate-spin shrink-0" />
                     <div>
                       <p className="text-xs font-semibold text-foreground">Gate checks in progress…</p>
-                      <p className="text-[11px] text-zinc-400">Composite risk score will appear once both Semgrep and k6 tests complete.</p>
+                      <p className="text-[11px] text-muted-foreground">Composite risk score will appear once both Semgrep and k6 tests complete.</p>
                     </div>
                   </>
                 ) : (
                   <>
-                    <Info className="w-5 h-5 text-zinc-400 shrink-0" />
+                    <Info className="w-5 h-5 text-muted-foreground shrink-0" />
                     <div>
                       <p className="text-xs font-semibold text-foreground">No risk score available</p>
-                      <p className="text-[11px] text-zinc-400">Gate checks may not have run for this release.</p>
+                      <p className="text-[11px] text-muted-foreground">Gate checks may not have run for this release.</p>
                     </div>
                   </>
                 )}
@@ -943,43 +942,43 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
             )}
 
             {/* Release metadata grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs pt-2 border-t border-zinc-100">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs pt-2 border-t border-card-border">
               <div className="bg-muted/40 p-3 rounded-xl border border-card-border">
-                <p className="text-zinc-400 font-medium mb-1">Release Status</p>
+                <p className="text-muted-foreground font-medium mb-1">Release Status</p>
                 {statusLabel(selected.status)}
               </div>
               <div className="bg-muted/40 p-3 rounded-xl border border-card-border">
-                <p className="text-zinc-400 font-medium mb-1">Gate Check State</p>
+                <p className="text-muted-foreground font-medium mb-1">Gate Check State</p>
                 {testVerdictBadge(selected.testVerdict)}
               </div>
               <div className="bg-muted/40 p-3 rounded-xl border border-card-border">
-                <p className="text-zinc-400 font-medium mb-1">Environment</p>
+                <p className="text-muted-foreground font-medium mb-1">Environment</p>
                 <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${envBadge(selected.environment)}`}>
                   {selected.environment.charAt(0) + selected.environment.slice(1).toLowerCase()}
                 </span>
               </div>
               <div className="bg-muted/40 p-3 rounded-xl border border-card-border">
-                <p className="text-zinc-400 font-medium mb-1">Commit SHA</p>
+                <p className="text-muted-foreground font-medium mb-1">Commit SHA</p>
                 <span className="font-mono text-[11px] text-foreground break-all">{selected.commitSha}</span>
               </div>
               <div className="bg-muted/40 p-3 rounded-xl border border-card-border">
-                <p className="text-zinc-400 font-medium mb-1">Branch</p>
+                <p className="text-muted-foreground font-medium mb-1">Branch</p>
                 <span className="font-mono text-foreground">{selected.branch ?? "—"}</span>
               </div>
               <div className="bg-muted/40 p-3 rounded-xl border border-card-border">
-                <p className="text-zinc-400 font-medium mb-1">Released</p>
+                <p className="text-muted-foreground font-medium mb-1">Released</p>
                 <span className="text-foreground">{new Date(selected.createdAt).toLocaleString()}</span>
               </div>
             </div>
 
             {/* Test Runs */}
             {selected.testRuns && selected.testRuns.length > 0 && (
-              <div className="space-y-2 pt-1 border-t border-zinc-100">
+              <div className="space-y-2 pt-1 border-t border-card-border">
                 <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5 text-[#5850ec]" />
                   Executed Automated Gate Checks:
                 </h4>
-                <div className="divide-y divide-card-border bg-zinc-50 rounded-xl border border-zinc-200/70">
+                <div className="divide-y divide-card-border bg-muted rounded-xl border border-card-border/50">
                   {selected.testRuns.map((tr) => (
                     <div key={tr.id} className="p-3 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
@@ -996,7 +995,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
                           <span className="font-semibold text-foreground">
                             {tr.type === "SECURITY" ? "Semgrep SAST Security" : "Grafana k6 Performance"}
                           </span>
-                          <span className="text-[11px] text-zinc-400 block">
+                          <span className="text-[11px] text-muted-foreground block">
                             {tr.passedTests}/{tr.totalTests} tests passed
                             {tr.durationMs ? ` • ${(tr.durationMs / 1000).toFixed(1)}s` : ""}
                           </span>
@@ -1045,14 +1044,14 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
 
       {/* ── Create Release Modal ────────────────────────────────────────────── */}
       {isCreateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/40 backdrop-blur-sm animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="bg-card text-foreground rounded-2xl border border-card-border shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-card-border pb-3">
               <div className="flex items-center gap-2">
                 <Rocket className="w-5 h-5 text-[#5850ec]" />
                 <h3 className="text-sm font-bold text-foreground">Create New Release</h3>
               </div>
-              <button onClick={() => setIsCreateOpen(false)} className="text-zinc-400 hover:text-zinc-600 p-1 rounded-lg">
+              <button onClick={() => setIsCreateOpen(false)} className="text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1130,7 +1129,7 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-zinc-600 bg-muted hover:bg-muted/80 text-foreground rounded-xl transition-colors"
+                  className="px-4 py-2 text-xs font-semibold text-foreground bg-muted hover:bg-muted/80 rounded-xl transition-colors"
                 >
                   Cancel
                 </button>

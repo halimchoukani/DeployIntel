@@ -104,13 +104,13 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
         {/* Search & Filter */}
         <div className="flex items-center gap-3">
           <div className="relative w-full md:w-64">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search commits or authors..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-8.5 pl-8.5 pr-3 text-xs bg-muted/40 border border-card-border rounded-xl outline-none text-foreground focus:border-[#5850ec] focus:ring-2 focus:ring-[#5850ec]/10 transition-all placeholder:text-zinc-400"
+              className="w-full h-8.5 pl-8.5 pr-3 text-xs bg-muted/40 border border-card-border rounded-xl outline-none text-foreground focus:border-[#5850ec] focus:ring-2 focus:ring-[#5850ec]/10 transition-all placeholder:text-muted-foreground"
             />
           </div>
 
@@ -131,11 +131,11 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
       <div className="bg-card text-foreground rounded-2xl border border-card-border shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="p-16 flex flex-col items-center justify-center gap-3 text-center">
-            <div className="w-7 h-7 border-3 border-zinc-200 border-t-[#5850ec] rounded-full animate-spin" />
+            <div className="w-7 h-7 border-3 border-card-border border-t-[#5850ec] rounded-full animate-spin" />
             <p className="text-xs text-muted-foreground">Syncing git commit log with gate verifier…</p>
           </div>
         ) : filteredCommits.length === 0 ? (
-          <div className="p-16 text-center text-zinc-400 text-xs">
+          <div className="p-16 text-center text-muted-foreground text-xs">
             No commits matching current criteria.
           </div>
         ) : (
@@ -153,7 +153,7 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
                     <img
                       src={commit.authorAvatar}
                       alt={commit.authorName}
-                      className="w-8 h-8 rounded-full border border-zinc-200 object-cover shrink-0 mt-0.5"
+                      className="w-8 h-8 rounded-full border border-card-border object-cover shrink-0 mt-0.5"
                     />
                   ) : (
                     <div className="w-8 h-8 rounded-full bg-muted border border-card-border text-muted-foreground font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
@@ -172,12 +172,12 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
                         className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground bg-muted hover:bg-muted/80 text-foreground px-2 py-0.5 rounded-md transition-colors"
                         title="Click to copy full commit hash"
                       >
-                        <GitCommit className="w-3 h-3 text-zinc-400" />
+                        <GitCommit className="w-3 h-3 text-muted-foreground" />
                         <span>{commit.shortHash}</span>
                         {copiedHash === commit.hash ? (
                           <Check className="w-2.5 h-2.5 text-emerald-600" />
                         ) : (
-                          <Copy className="w-2.5 h-2.5 text-zinc-400" />
+                          <Copy className="w-2.5 h-2.5 text-muted-foreground" />
                         )}
                       </button>
                     </div>
@@ -185,7 +185,7 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
                     <div className="flex items-center gap-3 text-[11px] text-muted-foreground flex-wrap">
                       <span className="font-medium text-muted-foreground">{commit.authorName}</span>
                       <span>•</span>
-                      <span className="flex items-center gap-1 text-zinc-400">
+                      <span className="flex items-center gap-1 text-muted-foreground">
                         <Clock className="w-3 h-3" />
                         {commit.timeAgo}
                       </span>
@@ -214,7 +214,7 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
                 {/* Right: Gate Decision & Risk Score */}
                 <div className="flex items-center gap-4 shrink-0 self-end md:self-center">
                   <div className="text-right hidden sm:block">
-                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                       Risk Index
                     </p>
                     <p
@@ -237,7 +237,7 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
                       e.stopPropagation();
                       setSelectedCommit(commit);
                     }}
-                    className="p-1.5 text-zinc-400 hover:text-[#5850ec] hover:bg-indigo-500/10 rounded-lg transition-colors"
+                    className="p-1.5 text-muted-foreground hover:text-[#5850ec] hover:bg-indigo-500/10 rounded-lg transition-colors"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -250,7 +250,7 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
 
       {/* 3. Commit Audit Inspection Modal */}
       {selectedCommit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-card text-foreground rounded-2xl border border-card-border shadow-2xl max-w-xl w-full p-6 space-y-5">
             <div className="flex items-start justify-between border-b border-card-border pb-4">
               <div>
@@ -258,7 +258,7 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
                   <span className="font-mono text-xs font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded text-muted-foreground">
                     {selectedCommit.shortHash}
                   </span>
-                  <span className="text-zinc-300">•</span>
+                  <span className="text-muted-foreground">•</span>
                   <span className="text-xs text-muted-foreground font-medium">{selectedCommit.branch}</span>
                 </div>
                 <h3 className="text-base font-bold text-foreground mt-1.5 leading-snug">
@@ -267,7 +267,7 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
               </div>
               <button
                 onClick={() => setSelectedCommit(null)}
-                className="text-zinc-400 hover:text-muted-foreground p-1 rounded-lg hover:bg-muted"
+                className="text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted"
               >
                 ✕
               </button>
@@ -276,17 +276,17 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
             {/* Verdict summary */}
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="bg-muted/40 p-3.5 rounded-xl border border-card-border">
-                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                   Gate Evaluation
                 </span>
                 <div className="mt-1.5">{getVerdictBadge(selectedCommit.gateVerdict)}</div>
               </div>
               <div className="bg-muted/40 p-3.5 rounded-xl border border-card-border">
-                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                   ML Risk Score
                 </span>
                 <p className="text-lg font-bold text-foreground mt-0.5">
-                  {selectedCommit.riskScore} <span className="text-xs font-normal text-zinc-400">/ 100</span>
+                  {selectedCommit.riskScore} <span className="text-xs font-normal text-muted-foreground">/ 100</span>
                 </p>
               </div>
             </div>
@@ -298,7 +298,7 @@ export function CommitsTab({ project, onRunAnalysis }: CommitsTabProps) {
                   <Sparkles className="w-3.5 h-3.5 text-[#5850ec]" />
                   AI Policy Assessment
                 </span>
-                <span className="text-zinc-400 text-[11px]">{selectedCommit.timeAgo}</span>
+                <span className="text-muted-foreground text-[11px]">{selectedCommit.timeAgo}</span>
               </div>
               <p className="text-muted-foreground leading-relaxed">
                 {selectedCommit.analysisSummary}

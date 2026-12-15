@@ -86,7 +86,7 @@ const ROLE_DEFINITIONS: Record<
   VIEWER: {
     label: "Viewer",
     description: "Read-only access to view project dashboards, releases, logs, and automated gate check results.",
-    badgeClass: "bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700",
+    badgeClass: "bg-muted text-foreground border-card-border dark:bg-muted dark:text-muted-foreground dark:border-card-border",
     permissions: [
       "View project & test history",
       "Inspect release details & AI suggestions",
@@ -192,12 +192,12 @@ export function MembersTab({ project }: MembersTabProps) {
   return (
     <div className="space-y-6">
       {/* Top Bar: Overview & Quick Actions */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-xs">
+      <div className="bg-card border border-card-border rounded-xl p-6 shadow-xs">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-              <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              <h2 className="text-lg font-semibold text-foreground">
                 Project Team & Collaboration
               </h2>
               <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
@@ -209,7 +209,7 @@ export function MembersTab({ project }: MembersTabProps) {
                 </span>
               )}
             </div>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="text-sm text-muted-foreground">
               Manage collaborators, assign role-based access control (RBAC), and invite team members to this repository.
             </p>
           </div>
@@ -217,9 +217,9 @@ export function MembersTab({ project }: MembersTabProps) {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowPermissionsMatrix(!showPermissionsMatrix)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-700 transition"
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-foreground bg-muted border border-card-border rounded-lg hover:bg-muted/80 transition"
             >
-              <Shield className="w-3.5 h-3.5 text-zinc-500" />
+              <Shield className="w-3.5 h-3.5 text-muted-foreground" />
               {showPermissionsMatrix ? "Hide Permissions Matrix" : "Role Permissions Matrix"}
             </button>
 
@@ -236,20 +236,20 @@ export function MembersTab({ project }: MembersTabProps) {
         </div>
 
         {/* Roles Breakdown Pills */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-zinc-100 dark:border-zinc-800">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-card-border">
           {(["OWNER", "MAINTAINER", "DEVELOPER", "VIEWER"] as ProjectRole[]).map((role) => {
             const count = members?.filter((m) => m.role === role).length || 0;
             const def = ROLE_DEFINITIONS[role];
             return (
               <div
                 key={role}
-                className="flex items-center justify-between p-3 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/50"
+                className="flex items-center justify-between p-3 rounded-lg border border-card-border bg-muted/50"
               >
                 <div>
-                  <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  <div className="text-xs font-medium text-muted-foreground">
                     {def.label}s
                   </div>
-                  <div className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5">
+                  <div className="text-base font-semibold text-foreground mt-0.5">
                     {count}
                   </div>
                 </div>
@@ -264,25 +264,25 @@ export function MembersTab({ project }: MembersTabProps) {
 
       {/* Permissions Matrix Drawer/Card */}
       {showPermissionsMatrix && (
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-xs animate-in fade-in duration-200">
+        <div className="bg-card border border-card-border rounded-xl p-6 shadow-xs animate-in fade-in duration-200">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-sm font-semibold text-foreground">
                 Role & Permissions Reference Matrix
               </h3>
             </div>
             <button
               onClick={() => setShowPermissionsMatrix(false)}
-              className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+              className="text-muted-foreground hover:text-foreground"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left text-zinc-600 dark:text-zinc-300">
-              <thead className="bg-zinc-50 dark:bg-zinc-800/60 text-zinc-700 dark:text-zinc-200 border-b border-zinc-200 dark:border-zinc-700">
+            <table className="w-full text-xs text-left text-muted-foreground">
+              <thead className="bg-muted text-foreground border-b border-card-border">
                 <tr>
                   <th className="py-2.5 px-4 font-semibold">Capability / Permission</th>
                   <th className="py-2.5 px-3 font-semibold text-center">Viewer</th>
@@ -291,7 +291,7 @@ export function MembersTab({ project }: MembersTabProps) {
                   <th className="py-2.5 px-3 font-semibold text-center">Owner</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <tbody className="divide-y divide-card-border">
                 {[
                   { name: "View Project, Commits & Releases", v: true, d: true, m: true, o: true },
                   { name: "Inspect Test History & AI Diagnostic Logs", v: true, d: true, m: true, o: true },
@@ -303,8 +303,8 @@ export function MembersTab({ project }: MembersTabProps) {
                   { name: "Generate CI/CD Automation Tokens", v: false, d: false, m: true, o: true },
                   { name: "Project Danger Zone (Archive & Delete)", v: false, d: false, m: false, o: true },
                 ].map((row, idx) => (
-                  <tr key={idx} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30">
-                    <td className="py-2 px-4 font-medium text-zinc-800 dark:text-zinc-200">{row.name}</td>
+                  <tr key={idx} className="hover:bg-muted/50">
+                    <td className="py-2 px-4 font-medium text-foreground">{row.name}</td>
                     <td className="py-2 px-3 text-center">{row.v ? "✅" : "—"}</td>
                     <td className="py-2 px-3 text-center">{row.d ? "✅" : "—"}</td>
                     <td className="py-2 px-3 text-center">{row.m ? "✅" : "—"}</td>
@@ -318,11 +318,11 @@ export function MembersTab({ project }: MembersTabProps) {
       )}
 
       {/* Active Members Table Card */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-xs">
-        <div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+      <div className="bg-card border border-card-border rounded-xl overflow-hidden shadow-xs">
+        <div className="px-6 py-4 border-b border-card-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <h3 className="text-sm font-semibold text-foreground">
               Active Project Members ({totalMembers})
             </h3>
           </div>
@@ -331,17 +331,17 @@ export function MembersTab({ project }: MembersTabProps) {
         {isLoadingMembers ? (
           <div className="py-12 flex flex-col items-center justify-center gap-3">
             <div className="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs text-zinc-500">Loading project members…</span>
+            <span className="text-xs text-muted-foreground">Loading project members…</span>
           </div>
         ) : !members || members.length === 0 ? (
-          <div className="py-12 text-center text-zinc-500 text-sm">
+          <div className="py-12 text-center text-muted-foreground text-sm">
             No members found for this project.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-zinc-50/75 dark:bg-zinc-800/50 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider border-b border-zinc-200 dark:border-zinc-800">
+                <tr className="bg-muted/50 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider border-b border-card-border">
                   <th className="py-3 px-6">User</th>
                   <th className="py-3 px-6">Role</th>
                   <th className="py-3 px-6">Permissions</th>
@@ -349,7 +349,7 @@ export function MembersTab({ project }: MembersTabProps) {
                   {canManageMembers && <th className="py-3 px-6 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 text-xs">
+              <tbody className="divide-y divide-card-border text-xs">
                 {members.map((member) => {
                   const isCurrent = member.userId === currentUser?.id || member.email.toLowerCase() === currentUser?.email.toLowerCase();
                   const roleDef = ROLE_DEFINITIONS[member.role] || ROLE_DEFINITIONS.DEVELOPER;
@@ -363,7 +363,7 @@ export function MembersTab({ project }: MembersTabProps) {
                   return (
                     <tr
                       key={member.id}
-                      className="hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40 transition-colors"
+                      className="hover:bg-muted/50 transition-colors"
                     >
                       {/* User Info */}
                       <td className="py-3.5 px-6">
@@ -372,7 +372,7 @@ export function MembersTab({ project }: MembersTabProps) {
                             <img
                               src={member.avatarUrl}
                               alt={member.fullName || member.email}
-                              className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 object-cover"
+                              className="w-8 h-8 rounded-full border border-card-border object-cover"
                             />
                           ) : (
                             <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-semibold text-xs shadow-xs">
@@ -380,7 +380,7 @@ export function MembersTab({ project }: MembersTabProps) {
                             </div>
                           )}
                           <div>
-                            <div className="flex items-center gap-1.5 font-medium text-zinc-900 dark:text-zinc-100">
+                            <div className="flex items-center gap-1.5 font-medium text-foreground">
                               <span>{member.fullName || member.email.split("@")[0]}</span>
                               {member.isOwner && (
                                 <span title="Project Owner">
@@ -388,12 +388,12 @@ export function MembersTab({ project }: MembersTabProps) {
                                 </span>
                               )}
                               {isCurrent && (
-                                <span className="px-1.5 py-0.2 bg-zinc-100 dark:bg-zinc-800 text-[10px] text-zinc-600 dark:text-zinc-300 rounded font-normal">
+                                <span className="px-1.5 py-0.2 bg-muted text-[10px] text-muted-foreground rounded font-normal">
                                   You
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                            <div className="text-[11px] text-muted-foreground">
                               {member.email}
                             </div>
                           </div>
@@ -413,14 +413,14 @@ export function MembersTab({ project }: MembersTabProps) {
                           {member.permissions?.slice(0, 3).map((perm) => (
                             <span
                               key={perm}
-                              className="px-2 py-0.5 rounded text-[10px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700"
+                              className="px-2 py-0.5 rounded text-[10px] font-medium bg-muted text-foreground border border-card-border"
                             >
                               {perm.replace("_", " ").toLowerCase()}
                             </span>
                           ))}
                           {member.permissions && member.permissions.length > 3 && (
                             <span
-                              className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border border-zinc-200 dark:border-zinc-700"
+                              className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground border border-card-border"
                               title={member.permissions.join(", ")}
                             >
                               +{member.permissions.length - 3} more
@@ -430,7 +430,7 @@ export function MembersTab({ project }: MembersTabProps) {
                       </td>
 
                       {/* Joined Date */}
-                      <td className="py-3.5 px-6 text-zinc-500 dark:text-zinc-400">
+                      <td className="py-3.5 px-6 text-muted-foreground">
                         {member.joinedAt ? new Date(member.joinedAt).toLocaleDateString() : "Existing"}
                       </td>
 
@@ -438,7 +438,7 @@ export function MembersTab({ project }: MembersTabProps) {
                       {canManageMembers && (
                         <td className="py-3.5 px-6 text-right">
                           {member.isOwner ? (
-                            <span className="text-[11px] text-zinc-400 italic">Primary Owner</span>
+                            <span className="text-[11px] text-muted-foreground italic">Primary Owner</span>
                           ) : (
                             <div className="flex items-center justify-end gap-2">
                               <button
@@ -446,13 +446,13 @@ export function MembersTab({ project }: MembersTabProps) {
                                   setRoleChangeTarget(member);
                                   setSelectedNewRole(member.role);
                                 }}
-                                className="px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-indigo-600 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded transition"
+                                className="px-2.5 py-1 text-xs font-medium text-foreground hover:text-indigo-600 bg-muted hover:bg-muted/80 rounded transition"
                               >
                                 Change Role
                               </button>
                               <button
                                 onClick={() => setMemberToRemove(member)}
-                                className="p-1.5 text-zinc-400 hover:text-red-600 dark:hover:text-red-400 rounded transition"
+                                className="p-1.5 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 rounded transition"
                                 title="Remove Member"
                               >
                                 <UserMinus className="w-4 h-4" />
@@ -472,11 +472,11 @@ export function MembersTab({ project }: MembersTabProps) {
 
       {/* Pending Invitations Card */}
       {invitations && invitations.length > 0 && (
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-xs">
-          <div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <div className="bg-card border border-card-border rounded-xl overflow-hidden shadow-xs">
+          <div className="px-6 py-4 border-b border-card-border flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-amber-500" />
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-sm font-semibold text-foreground">
                 Pending Invitations ({invitations.length})
               </h3>
             </div>
@@ -485,7 +485,7 @@ export function MembersTab({ project }: MembersTabProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-zinc-50/75 dark:bg-zinc-800/50 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider border-b border-zinc-200 dark:border-zinc-800">
+                <tr className="bg-muted/50 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider border-b border-card-border">
                   <th className="py-3 px-6">Invited Email</th>
                   <th className="py-3 px-6">Proposed Role</th>
                   <th className="py-3 px-6">Invited By</th>
@@ -494,12 +494,12 @@ export function MembersTab({ project }: MembersTabProps) {
                   {canManageMembers && <th className="py-3 px-6 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 text-xs">
+              <tbody className="divide-y divide-card-border text-xs">
                 {invitations.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40">
-                    <td className="py-3.5 px-6 font-medium text-zinc-900 dark:text-zinc-100">
+                  <tr key={inv.id} className="hover:bg-muted/50">
+                    <td className="py-3.5 px-6 font-medium text-foreground">
                       <div className="flex items-center gap-2">
-                        <Mail className="w-4 h-4 text-zinc-400" />
+                        <Mail className="w-4 h-4 text-muted-foreground" />
                         {inv.email}
                       </div>
                     </td>
@@ -508,13 +508,13 @@ export function MembersTab({ project }: MembersTabProps) {
                         {inv.role}
                       </span>
                     </td>
-                    <td className="py-3.5 px-6 text-zinc-500 dark:text-zinc-400">
+                    <td className="py-3.5 px-6 text-muted-foreground">
                       {inv.invitedByEmail || "Project Team"}
                     </td>
-                    <td className="py-3.5 px-6 text-zinc-500 dark:text-zinc-400">
+                    <td className="py-3.5 px-6 text-muted-foreground">
                       {inv.createdAt ? new Date(inv.createdAt).toLocaleDateString() : "—"}
                     </td>
-                    <td className="py-3.5 px-6 text-zinc-500 dark:text-zinc-400">
+                    <td className="py-3.5 px-6 text-muted-foreground">
                       {inv.expiresAt ? new Date(inv.expiresAt).toLocaleDateString() : "7 days"}
                     </td>
                     {canManageMembers && (
@@ -538,18 +538,18 @@ export function MembersTab({ project }: MembersTabProps) {
       {/* --- MODAL 1: Invite New Member --- */}
       {isInviteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg p-6 shadow-xl space-y-5 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-4">
+          <div className="bg-card border border-card-border rounded-2xl w-full max-w-lg p-6 shadow-xl space-y-5 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-card-border pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                   <UserPlus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                  <h3 className="text-base font-semibold text-foreground">
                     Invite Collaborator
                   </h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Add a colleague to <span className="font-medium text-zinc-800 dark:text-zinc-200">{project.name}</span>
+                  <p className="text-xs text-muted-foreground">
+                    Add a colleague to <span className="font-medium text-foreground">{project.name}</span>
                   </p>
                 </div>
               </div>
@@ -558,7 +558,7 @@ export function MembersTab({ project }: MembersTabProps) {
                   setIsInviteModalOpen(false);
                   setInviteFeedback(null);
                 }}
-                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                className="text-muted-foreground hover:text-foreground"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -583,27 +583,27 @@ export function MembersTab({ project }: MembersTabProps) {
 
             <form onSubmit={handleInviteSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-foreground mb-1.5">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3 top-3 text-zinc-400" />
+                  <Mail className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
                   <input
                     type="email"
                     required
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
                     placeholder="teammate@company.com"
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-card-border bg-input-bg text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
+                <p className="text-[11px] text-muted-foreground mt-1">
                   If the user already has a DeployIntel account, they will be granted immediate access. Otherwise, a pending invitation is issued.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-2">
+                <label className="block text-xs font-semibold text-foreground mb-2">
                   Assign Project Role
                 </label>
                 <div className="space-y-2">
@@ -617,18 +617,18 @@ export function MembersTab({ project }: MembersTabProps) {
                         className={`p-3 rounded-lg border cursor-pointer transition ${
                           isSelected
                             ? "border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30 ring-1 ring-indigo-600"
-                            : "border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600"
+                            : "border-card-border hover:border-muted-foreground/30"
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                          <span className="text-xs font-semibold text-foreground">
                             {def.label}
                           </span>
                           <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border ${def.badgeClass}`}>
                             {r}
                           </span>
                         </div>
-                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
+                        <p className="text-[11px] text-muted-foreground mt-1">
                           {def.description}
                         </p>
                       </div>
@@ -637,11 +637,11 @@ export function MembersTab({ project }: MembersTabProps) {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-card-border">
                 <button
                   type="button"
                   onClick={() => setIsInviteModalOpen(false)}
-                  className="px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition"
+                  className="px-4 py-2 text-xs font-medium text-foreground hover:bg-muted rounded-lg transition"
                 >
                   Cancel
                 </button>
@@ -668,22 +668,22 @@ export function MembersTab({ project }: MembersTabProps) {
       {/* --- MODAL 2: Change Member Role --- */}
       {roleChangeTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-xl space-y-5 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-4">
+          <div className="bg-card border border-card-border rounded-2xl w-full max-w-md p-6 shadow-xl space-y-5 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-card-border pb-4">
               <div className="flex items-center gap-2.5">
                 <Shield className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                 <div>
-                  <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                  <h3 className="text-base font-semibold text-foreground">
                     Change Member Role
                   </h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  <p className="text-xs text-muted-foreground">
                     Updating role for {roleChangeTarget.fullName || roleChangeTarget.email}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setRoleChangeTarget(null)}
-                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                className="text-muted-foreground hover:text-foreground"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -700,18 +700,18 @@ export function MembersTab({ project }: MembersTabProps) {
                     className={`p-3 rounded-lg border cursor-pointer transition ${
                       isSelected
                         ? "border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30 ring-1 ring-indigo-600"
-                        : "border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600"
+                        : "border-card-border hover:border-muted-foreground/30"
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      <span className="text-xs font-semibold text-foreground">
                         {def.label}
                       </span>
                       <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border ${def.badgeClass}`}>
                         {r}
                       </span>
                     </div>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
+                    <p className="text-[11px] text-muted-foreground mt-1">
                       {def.description}
                     </p>
                   </div>
@@ -719,11 +719,11 @@ export function MembersTab({ project }: MembersTabProps) {
               })}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-card-border">
               <button
                 type="button"
                 onClick={() => setRoleChangeTarget(null)}
-                className="px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition"
+                className="px-4 py-2 text-xs font-medium text-foreground hover:bg-muted rounded-lg transition"
               >
                 Cancel
               </button>
@@ -743,31 +743,31 @@ export function MembersTab({ project }: MembersTabProps) {
       {/* --- MODAL 3: Remove Member Confirmation --- */}
       {memberToRemove && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-xl space-y-4 animate-in zoom-in-95 duration-150">
+          <div className="bg-card border border-card-border rounded-2xl w-full max-w-md p-6 shadow-xl space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                <h3 className="text-base font-semibold text-foreground">
                   Remove Collaborator
                 </h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                <p className="text-xs text-muted-foreground">
                   Revoke project access for {memberToRemove.fullName || memberToRemove.email}
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-zinc-600 dark:text-zinc-300">
+            <p className="text-xs text-muted-foreground">
               Are you sure you want to remove <span className="font-semibold">{memberToRemove.email}</span> from this project?
               They will immediately lose access to test environments, CI/CD telemetry, and releases.
             </p>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-card-border">
               <button
                 type="button"
                 onClick={() => setMemberToRemove(null)}
-                className="px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition"
+                className="px-4 py-2 text-xs font-medium text-foreground hover:bg-muted rounded-lg transition"
               >
                 Cancel
               </button>

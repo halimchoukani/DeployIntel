@@ -69,8 +69,8 @@ function statusBadge(status: EnvironmentStatus) {
       );
     case "STOPPED":
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
-          <Square className="w-2.5 h-2.5 fill-zinc-400 text-zinc-400" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-muted text-muted-foreground border border-card-border">
+          <Square className="w-2.5 h-2.5 fill-muted-foreground text-muted-foreground" />
           Stopped
         </span>
       );
@@ -306,7 +306,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
       {/* Loading State */}
       {isLoading && (
         <div className="flex items-center justify-center py-24 gap-3">
-          <div className="w-6 h-6 border-2 border-zinc-200 border-t-[#5850ec] rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-card-border border-t-[#5850ec] rounded-full animate-spin" />
           <p className="text-xs text-muted-foreground font-medium">
             Loading test environments...
           </p>
@@ -315,9 +315,9 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
 
       {/* Error State */}
       {error && (
-        <div className="flex flex-col items-center justify-center py-20 gap-3 text-center border border-dashed border-rose-200 rounded-xl bg-rose-50/20">
+        <div className="flex flex-col items-center justify-center py-20 gap-3 text-center border border-dashed border-rose-200 rounded-xl bg-rose-50/20 dark:bg-rose-950/20">
           <AlertCircle className="w-8 h-8 text-rose-500" />
-          <p className="text-sm font-semibold text-zinc-800">
+          <p className="text-sm font-semibold text-foreground">
             Could not load test environments
           </p>
           <p className="text-xs text-muted-foreground max-w-sm">
@@ -387,7 +387,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                         {statusBadge(env.status)}
                       </div>
                       <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1 flex-wrap">
-                        <span className="font-mono bg-zinc-100 px-1.5 py-0.5 rounded text-[11px] text-foreground">
+                        <span className="font-mono bg-muted px-1.5 py-0.5 rounded text-[11px] text-foreground">
                           {env.image}
                         </span>
                         {env.containerId && (
@@ -397,7 +397,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                               onClick={() =>
                                 handleCopy(env.containerId!, env.id)
                               }
-                              className="text-zinc-400 hover:text-zinc-600 cursor-pointer"
+                              className="text-muted-foreground hover:text-foreground cursor-pointer"
                               title="Copy container ID"
                             >
                               {copiedId === env.id ? (
@@ -409,7 +409,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                           </div>
                         )}
                         <span className="flex items-center gap-1 text-[11px]">
-                          <FolderGit2 className="w-3 h-3 text-zinc-400" />
+                          <FolderGit2 className="w-3 h-3 text-muted-foreground" />
                           {env.workspacePath}
                         </span>
                         {env.portMapping && (
@@ -487,7 +487,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                         }
                       }}
                       disabled={isDeleting}
-                      className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                      className="p-1.5 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors cursor-pointer"
                       title="Delete environment"
                     >
                       {isDeleting ? (
@@ -518,7 +518,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
           <div
             className={`rounded-2xl w-full border shadow-2xl overflow-hidden max-h-[92vh] flex flex-col transition-all duration-300 ${
               createMutation.isPending
-                ? "max-w-xl border-zinc-800 bg-zinc-950"
+                ? "max-w-xl border-card-border bg-card text-foreground"
                 : "max-w-lg border-card-border bg-card text-foreground"
             }`}
           >
@@ -550,7 +550,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                       setCreateErrorMsg(null);
                       setIsCreateModalOpen(false);
                     }}
-                    className="text-zinc-400 hover:text-zinc-600 cursor-pointer"
+                    className="text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -606,7 +606,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                       }`}
                     >
                       <div className="font-medium">{preset.label}</div>
-                      <div className="text-[10px] text-zinc-400 font-mono truncate">
+                      <div className="text-[10px] text-muted-foreground font-mono truncate">
                         {preset.img}
                       </div>
                     </button>
@@ -633,7 +633,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                   placeholder="e.g. 8080 or 3000"
                   className="w-full px-3 py-2 text-xs border border-card-border bg-muted/30 text-foreground rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#5850ec]/20 focus:border-[#5850ec]"
                 />
-                <p className="text-[10px] text-zinc-400 mt-1">
+                <p className="text-[10px] text-muted-foreground mt-1">
                   Maps the container port to the host for testing running web servers or APIs.
                 </p>
               </div>
@@ -652,7 +652,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                       className={`px-2 py-0.5 text-[11px] font-medium rounded transition-all cursor-pointer ${
                         envInputMode === "pairs"
                           ? "bg-card text-foreground shadow-xs font-semibold"
-                          : "text-muted-foreground hover:text-zinc-800"
+                          : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       Key-Value
@@ -663,7 +663,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                       className={`px-2 py-0.5 text-[11px] font-medium rounded transition-all cursor-pointer ${
                         envInputMode === "raw"
                           ? "bg-card text-foreground shadow-xs font-semibold"
-                          : "text-muted-foreground hover:text-zinc-800"
+                          : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       .env Syntax
@@ -684,7 +684,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                           placeholder="VARIABLE_NAME"
                           className="w-5/12 px-2.5 py-1.5 font-mono text-[11px] border border-card-border bg-muted/30 text-foreground rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#5850ec]/20 focus:border-[#5850ec]"
                         />
-                        <span className="text-zinc-400 font-mono text-xs">=</span>
+                        <span className="text-muted-foreground font-mono text-xs">=</span>
                         <input
                           type="text"
                           value={envVar.value}
@@ -697,7 +697,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                         <button
                           type="button"
                           onClick={() => handleRemoveEnvVar(idx)}
-                          className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                          className="p-1.5 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-md transition-colors cursor-pointer"
                           title="Remove variable"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -722,7 +722,7 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                       placeholder={`DATABASE_URL=postgres://user:pass@host:5432/db\nNODE_ENV=test\nAPI_KEY=secret_key`}
                       className="w-full px-3 py-2 font-mono text-[11.5px] border border-card-border bg-muted/30 text-foreground rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#5850ec]/20 focus:border-[#5850ec] resize-none"
                     />
-                    <p className="text-[10px] text-zinc-400 mt-1">
+                    <p className="text-[10px] text-muted-foreground mt-1">
                       One per line in KEY=VALUE format. Comments starting with # are ignored.
                     </p>
                   </div>
@@ -769,14 +769,14 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                       type="button"
                       onClick={() => setInstallSemgrep((prev) => !prev)}
                       className={`relative shrink-0 w-10 h-5 rounded-full transition-colors cursor-pointer focus:outline-none ${
-                        installSemgrep ? "bg-emerald-500" : "bg-zinc-300"
+                        installSemgrep ? "bg-emerald-500" : "bg-muted"
                       }`}
                       role="switch"
                       aria-checked={installSemgrep}
                       title={installSemgrep ? "Disable Semgrep installation" : "Enable Semgrep installation"}
                     >
                       <span
-                        className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform ${
+                        className={`absolute top-0.5 left-0.5 w-4 h-4 bg-card rounded-full shadow-sm transition-transform border border-card-border ${
                           installSemgrep ? "translate-x-5" : "translate-x-0"
                         }`}
                       />
@@ -791,11 +791,11 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-4 border-t border-zinc-100">
+              <div className="flex items-center justify-end gap-2 pt-4 border-t border-card-border">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted rounded-lg cursor-pointer"
                 >
                   Cancel
                 </button>

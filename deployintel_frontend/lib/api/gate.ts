@@ -323,7 +323,26 @@ function parseSemgrepRawOutput(
     const parsed = JSON.parse(rawOutput.substring(jsonStart, jsonEnd + 1));
     const results = parsed.results || [];
 
-    const findings: SemgrepFinding[] = results.map((r: any) => ({
+    interface SemgrepRawResult {
+      check_id?: string;
+      path?: string;
+      start?: { line?: number; col?: number };
+      end?: { line?: number; col?: number };
+      extra?: {
+        severity?: string;
+        message?: string;
+        metadata?: {
+          category?: string;
+          cwe?: string | string[];
+          owasp?: string | string[];
+          impact?: string;
+          confidence?: string;
+          shortlink?: string;
+        };
+      };
+    }
+
+    const findings: SemgrepFinding[] = (results as SemgrepRawResult[]).map((r) => ({
       checkId: r.check_id || "unknown-rule",
       path: r.path || "unknown-file",
       startLine: r.start?.line ?? null,
@@ -373,13 +392,14 @@ function parseSemgrepRawOutput(
       findings,
       rawOutput,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
     return {
       projectId,
       projectName: "Project",
       verdict: "FAILED",
       passed: false,
-      summaryMessage: `Failed to parse Semgrep output: ${err.message}`,
+      summaryMessage: `Failed to parse Semgrep output: ${msg}`,
       totalFindings: 0,
       errorCount: 0,
       warningCount: 0,
@@ -501,13 +521,14 @@ function parseK6RawOutput(
       timestamp: new Date().toISOString(),
       rawOutput: cliOutput,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
     return {
       projectId,
       projectName,
       verdict: "FAILED",
       passed: false,
-      summaryMessage: `Failed to parse k6 metrics: ${err.message}`,
+      summaryMessage: `Failed to parse k6 metrics: ${msg}`,
       targetUrl,
       vus: 5,
       testDurationSeconds: durationSeconds,

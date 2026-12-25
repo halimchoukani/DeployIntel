@@ -21,10 +21,10 @@ function OAuth2RedirectInner() {
     if (handled.current) return;
     handled.current = true;
 
-    const token = searchParams.get("token");
-    const userId = searchParams.get("userId");
-    const email = searchParams.get("email");
-    const error = searchParams.get("error");
+    const token = searchParams?.get("token");
+    const userId = searchParams?.get("userId");
+    const email = searchParams?.get("email");
+    const error = searchParams?.get("error");
 
     if (error) {
       router.replace(`/login?error=${encodeURIComponent(error)}`);

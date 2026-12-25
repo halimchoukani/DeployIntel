@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useRef } from "react";
 import Link from "next/link";
@@ -554,7 +554,7 @@ export function SettingsTab({ project }: SettingsTabProps) {
               <div className="flex items-center justify-between mt-2">
                 <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                   <Info className="w-3 h-3" />
-                  Changes are local — use "Push to GitHub" below or download the file.
+                  Changes are local — use &ldquo;Push to GitHub&rdquo; below or download the file.
                 </span>
                 <div className="flex items-center gap-2">
                   <button

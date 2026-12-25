@@ -25,8 +25,8 @@ function GithubCallbackInner() {
   useEffect(() => {
     if (exchanged.current) return;
 
-    const code = searchParams.get("code");
-    const errorParam = searchParams.get("error");
+    const code = searchParams?.get("code");
+    const errorParam = searchParams?.get("error");
 
     if (errorParam) {
       router.replace(`/login?error=${errorParam}`);

@@ -66,3 +66,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Synchronize environment variables between `.env` files and Docker compose.
 - Follow the existing package naming (`com.example.deployintel` for backend, `deployintel_frontend` for frontend).
 - When adding new API endpoints or pages, update both backend controller and corresponding frontend route.
+
+## Left Side of Architecture (Actors & CI/CD)
+
+- **Developer**: Implements features, writes code, creates and runs deployments, initiates analyses, fixes bugs, and validates test results. Works closely with the backend and frontend to ensure functional correctness.
+
+- **DevOps Engineer**: Configures the CI/CD pipeline, manages Docker containers, monitors build and deployment processes, ensures environment consistency, and automates testing and release workflows.
+
+- **Security Analyst**: Reviews security findings, validates security scans, defines and updates risk rules, and ensures compliance with security policies. Works with the Risk Engine to adjust risk scores based on security evidence.
+
+- **CI/CD Pipeline**: Defined in `docker-compose.yml` and GitHub Actions. The pipeline builds the backend (Maven) and frontend (Node), runs unit and integration tests, performs security scans (SAST/SCA), calculates the Risk Score, triggers AI analysis, and finally decides between ALLOW, BLOCK, or MANUAL_REVIEW before deployment.

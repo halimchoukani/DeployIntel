@@ -67,15 +67,17 @@ public class AuthController {
         User user = userRepository.findById(principal.getId())
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        return Map.of(
-                "id", principal.getId(),
-                "email", principal.getUsername(),
-                "role", principal.getRole(),
-                "firstName", user.getFirstName() != null ? user.getFirstName() : "",
-                "lastName", user.getLastName() != null ? user.getLastName() : "",
-                "phone", user.getPhone() != null ? user.getPhone() : "",
-                "avatarUrl", user.getAvatarUrl() != null ? user.getAvatarUrl() : "",
-                "githubConnected", user.getGithubAccessToken() != null && !user.getGithubAccessToken().isBlank()
+        return Map.ofEntries(
+                Map.entry("id", principal.getId()),
+                Map.entry("email", principal.getUsername()),
+                Map.entry("role", principal.getRole()),
+                Map.entry("firstName", user.getFirstName() != null ? user.getFirstName() : ""),
+                Map.entry("lastName", user.getLastName() != null ? user.getLastName() : ""),
+                Map.entry("phone", user.getPhone() != null ? user.getPhone() : ""),
+                Map.entry("avatarUrl", user.getAvatarUrl() != null ? user.getAvatarUrl() : ""),
+                Map.entry("company", user.getCompany() != null ? user.getCompany() : ""),
+                Map.entry("location", user.getLocation() != null ? user.getLocation() : ""),
+                Map.entry("githubConnected", user.getGithubAccessToken() != null && !user.getGithubAccessToken().isBlank())
         );
     }
     @GetMapping("/dev-only")

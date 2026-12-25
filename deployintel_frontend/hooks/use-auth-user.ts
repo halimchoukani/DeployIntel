@@ -12,6 +12,8 @@ interface UserMeResponse {
   lastName?: string;
   phone?: string;
   avatarUrl?: string;
+  company?: string;
+  location?: string;
   githubConnected?: boolean;
 }
 

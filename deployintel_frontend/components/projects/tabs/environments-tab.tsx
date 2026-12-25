@@ -223,9 +223,11 @@ export function EnvironmentsTab({ project }: EnvironmentsTabProps) {
         installSemgrep,
       });
       setIsCreateModalOpen(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setCreateErrorMsg(
-        err?.message || "Failed to provision container. Please check Docker daemon status and try again."
+        err instanceof Error
+          ? err.message
+          : "Failed to provision container. Please check Docker daemon status and try again."
       );
     }
   };
@@ -873,13 +875,14 @@ function CommandExecModal({
         { cmd: cmdToRun, exitCode: res.exitCode, output: res.output },
       ]);
       setCommand("");
-    } catch (e: any) {
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
       setOutputHistory((prev) => [
         ...prev,
         {
           cmd: cmdToRun,
           exitCode: -1,
-          output: `Execution error: ${e.message}`,
+          output: `Execution error: ${msg}`,
         },
       ]);
     }

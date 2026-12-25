@@ -10,7 +10,9 @@ import java.util.UUID;
 
 @Repository
 public interface DeploymentRepository extends JpaRepository<Deployment, UUID> {
+    List<Deployment> findAllByOrderByCreatedAtDesc();
     List<Deployment> findByProjectIdOrderByCreatedAtDesc(UUID projectId);
+    List<Deployment> findByProjectIdInOrderByCreatedAtDesc(List<UUID> projectIds);
     Optional<Deployment> findFirstByProjectIdOrderByCreatedAtDesc(UUID projectId);
     Optional<Deployment> findByReleaseId(UUID releaseId);
     List<Deployment> findByReleaseIdIn(List<UUID> releaseIds);

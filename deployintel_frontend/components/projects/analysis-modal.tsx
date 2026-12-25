@@ -20,16 +20,15 @@ interface AnalysisModalProps {
 }
 
 export function AnalysisModal({ project, isOpen, onClose }: AnalysisModalProps) {
+  if (!isOpen) return null;
+  return <AnalysisModalContent project={project} onClose={onClose} />;
+}
+
+function AnalysisModalContent({ project, onClose }: { project: Project; onClose: () => void }) {
   const [step, setStep] = useState<number>(1);
   const [isFinished, setIsFinished] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!isOpen) {
-      setStep(1);
-      setIsFinished(false);
-      return;
-    }
-
     // Step progression animation
     const t1 = setTimeout(() => setStep(2), 700);
     const t2 = setTimeout(() => setStep(3), 1500);
@@ -42,9 +41,7 @@ export function AnalysisModal({ project, isOpen, onClose }: AnalysisModalProps) 
       clearTimeout(t3);
       clearTimeout(t4);
     };
-  }, [isOpen]);
-
-  if (!isOpen) return null;
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150">

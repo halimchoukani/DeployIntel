@@ -24,13 +24,13 @@ export function AdminHeader({ onRefresh, isRefreshing }: AdminHeaderProps) {
       label: "User Management",
       href: "/admin/users",
       icon: Users,
-      active: pathname.startsWith("/admin/users"),
+      active: pathname?.startsWith("/admin/users") ?? false,
     },
     {
       label: "Project Management",
       href: "/admin/projects",
       icon: FolderGit2,
-      active: pathname.startsWith("/admin/projects"),
+      active: pathname?.startsWith("/admin/projects") ?? false,
     },
   ];
 

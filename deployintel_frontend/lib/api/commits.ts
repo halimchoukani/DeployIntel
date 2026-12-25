@@ -143,9 +143,18 @@ export async function fetchProjectCommits(
       });
 
       if (res.ok) {
-        const ghCommits = await res.json();
+        const ghCommits: unknown = await res.json();
         if (Array.isArray(ghCommits) && ghCommits.length > 0) {
-          return ghCommits.map((item: any, idx: number) => {
+          interface GitHubCommitApiItem {
+            sha?: string;
+            html_url?: string;
+            commit?: {
+              message?: string;
+              author?: { name?: string; email?: string; date?: string };
+            };
+            author?: { avatar_url?: string; login?: string };
+          }
+          return (ghCommits as GitHubCommitApiItem[]).map((item, idx: number) => {
             const sha = item.sha || "0000000";
             const scoreSeed = hashString(sha) % 100;
             let riskScore = 14 + (scoreSeed % 26);

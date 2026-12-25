@@ -46,8 +46,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     syncAuthCookie();
 
     // 2. Read and validate token
+    const currentPath = pathname ?? "";
     const currentToken = getAuthToken();
-    const isPublic = isPublicRoute(pathname);
+    const isPublic = isPublicRoute(currentPath);
 
     if (currentToken) {
       if (isJwtExpired(currentToken)) {
@@ -55,26 +56,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      setToken(currentToken);
+      queueMicrotask(() => {
+        setToken(currentToken);
+        setIsInitialized(true);
+      });
 
       // If user is already authenticated and visits /login or /signup, redirect to /dashboard
-      if (pathname === "/login" || pathname === "/signup") {
+      if (currentPath === "/login" || currentPath === "/signup") {
         startTransition(() => {
           router.replace("/dashboard");
         });
         return;
       }
     } else {
-      setToken(null);
+      queueMicrotask(() => {
+        setToken(null);
+        setIsInitialized(true);
+      });
 
       // If on protected route without a token, redirect to /login
-      if (!isPublic && pathname !== "/") {
+      if (!isPublic && currentPath !== "/") {
         performAutoLogout("unauthorized");
         return;
       }
     }
-
-    setIsInitialized(true);
   }, [pathname, router]);
 
   // Set up auto-logout timers and listeners
@@ -129,7 +134,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [token]);
 
   // Prevent flash of protected layout before auth status is verified
-  const isPublic = isPublicRoute(pathname);
+  const isPublic = isPublicRoute(pathname ?? "");
   if (!isInitialized && !isPublic && pathname !== "/") {
     return (
       <div className="min-h-screen w-full flex items-center justify-center bg-background">

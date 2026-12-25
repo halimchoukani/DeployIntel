@@ -143,4 +143,36 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(error);
     }
-}
+
+    @ExceptionHandler(DeploymentNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleDeploymentNotFound(
+            DeploymentNotFoundException exception
+    ) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "DEPLOYMENT_NOT_FOUND",
+                exception.getMessage(),
+                OffsetDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(error);
+    }
+
+    @ExceptionHandler(InvalidDeploymentException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidDeployment(
+            InvalidDeploymentException exception
+    ) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "INVALID_DEPLOYMENT",
+                exception.getMessage(),
+                OffsetDateTime.now()
+        );
+
+        return ResponseEntity
+                .badRequest()
+                .body(error);
+    }
+}

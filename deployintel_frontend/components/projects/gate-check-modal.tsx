@@ -48,6 +48,22 @@ export function GateCheckModal({
   onClose,
   initialTab = "semgrep",
 }: GateCheckModalProps) {
+  if (!isOpen) return null;
+  return (
+    <GateCheckModalContent
+      key={initialTab}
+      project={project}
+      onClose={onClose}
+      initialTab={initialTab}
+    />
+  );
+}
+
+function GateCheckModalContent({
+  project,
+  onClose,
+  initialTab,
+}: Omit<GateCheckModalProps, "isOpen"> & { initialTab: "semgrep" | "k6" }) {
   const [activeTab, setActiveTab] = useState<"semgrep" | "k6">(initialTab);
 
   // Semgrep State
@@ -60,25 +76,14 @@ export function GateCheckModal({
   const k6 = useK6GateCheck(project.id);
   const [showK6Raw, setShowK6Raw] = useState<boolean>(false);
 
-  // Synchronize initialTab when opening
-  useEffect(() => {
-    if (isOpen) {
-      setActiveTab(initialTab);
-    }
-  }, [isOpen, initialTab]);
-
   // Auto-trigger appropriate scan based on activeTab
   useEffect(() => {
-    if (isOpen) {
-      if (activeTab === "semgrep" && !semgrep.data && !semgrep.isLoading && !semgrep.error) {
-        semgrep.runCheck().catch(() => {});
-      } else if (activeTab === "k6" && !k6.data && !k6.isLoading && !k6.error) {
-        k6.runCheck().catch(() => {});
-      }
+    if (activeTab === "semgrep" && !semgrep.data && !semgrep.isLoading && !semgrep.error) {
+      semgrep.runCheck().catch(() => {});
+    } else if (activeTab === "k6" && !k6.data && !k6.isLoading && !k6.error) {
+      k6.runCheck().catch(() => {});
     }
-  }, [isOpen, activeTab, semgrep, k6]);
-
-  if (!isOpen) return null;
+  }, [activeTab, semgrep, k6]);
 
   const semgrepFindings: SemgrepFinding[] = semgrep.data?.findings || [];
   const filteredFindings = semgrepFindings.filter((f) => {

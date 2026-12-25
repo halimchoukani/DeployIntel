@@ -16,6 +16,12 @@ public record UpdateProfileRequest(
         String phone,
 
         @Size(max = 500, message = "Avatar URL cannot exceed 500 characters")
-        String avatarUrl
+        String avatarUrl,
+
+        @Size(max = 150, message = "Company name cannot exceed 150 characters")
+        String company,
+
+        @Size(max = 150, message = "Location cannot exceed 150 characters")
+        String location
 ) {
 }

@@ -37,7 +37,7 @@ export default function AdminProjectsPage() {
 
 function AdminProjectsContent() {
   const searchParams = useSearchParams();
-  const initialOwnerId = searchParams.get("ownerId") || "";
+  const initialOwnerId = searchParams?.get("ownerId") || "";
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | "">("");

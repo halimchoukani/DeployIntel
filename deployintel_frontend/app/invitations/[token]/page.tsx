@@ -39,9 +39,13 @@ export default function InvitationAcceptPage({
       setTimeout(() => {
         router.push(`/projects/${member.projectId}`);
       }, 1600);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatus("error");
-      setErrorMessage(err.message || "Failed to accept invitation. It may be expired or already accepted.");
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : "Failed to accept invitation. It may be expired or already accepted."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -53,9 +57,9 @@ export default function InvitationAcceptPage({
     try {
       await declineInvitation(token);
       setStatus("declined");
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatus("error");
-      setErrorMessage(err.message || "Failed to decline invitation.");
+      setErrorMessage(err instanceof Error ? err.message : "Failed to decline invitation.");
     } finally {
       setIsSubmitting(false);
     }

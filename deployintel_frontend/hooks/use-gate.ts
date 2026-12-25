@@ -21,7 +21,7 @@ export function useGateCheck(projectId: string) {
       const response = await triggerSemgrepGateCheck(projectId);
       setData(response);
       return response;
-    } catch (err: any) {
+    } catch (err: unknown) {
       const wrappedError = err instanceof Error ? err : new Error(String(err));
       setError(wrappedError);
       throw wrappedError;
@@ -57,7 +57,7 @@ export function useK6GateCheck(projectId: string) {
       const response = await triggerK6PerformanceCheck(projectId);
       setData(response);
       return response;
-    } catch (err: any) {
+    } catch (err: unknown) {
       const wrappedError = err instanceof Error ? err : new Error(String(err));
       setError(wrappedError);
       throw wrappedError;

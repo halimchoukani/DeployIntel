@@ -60,6 +60,12 @@ public class User {
     @Column(name = "github_access_token", length = 500)
     private String githubAccessToken;
 
+    @Column(length = 150)
+    private String company;
+
+    @Column(length = 150)
+    private String location;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 

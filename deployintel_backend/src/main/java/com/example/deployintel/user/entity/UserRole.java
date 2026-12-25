@@ -4,5 +4,7 @@ public enum UserRole {
 
     ADMIN,
     DEVELOPER,
+    DEVOPS,
+    SECURITY_ANALYST
 
 }

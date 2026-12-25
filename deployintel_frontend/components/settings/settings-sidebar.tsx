@@ -27,7 +27,7 @@ export function SettingsSidebar() {
         <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3 px-2">Account</h3>
         <ul className="space-y-0.5">
           {accountLinks.map((link) => {
-            const isActive = pathname.startsWith(link.href);
+            const isActive = pathname?.startsWith(link.href) ?? false;
             return (
               <li key={link.name}>
                 <Link
@@ -52,7 +52,7 @@ export function SettingsSidebar() {
         <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3 px-2">Workspace</h3>
         <ul className="space-y-0.5">
           {workspaceLinks.map((link) => {
-            const isActive = pathname.startsWith(link.href);
+            const isActive = pathname?.startsWith(link.href) ?? false;
             return (
               <li key={link.name}>
                 <Link

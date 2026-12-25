@@ -248,7 +248,7 @@ export function AiSuggestionCard({
                       {children}
                     </a>
                   ),
-                  code: ({ className, children, ...props }: any) => {
+                  code: ({ className, children, ...props }: React.ComponentPropsWithoutRef<"code">) => {
                     const match = /language-(\w+)/.exec(className || "");
                     const isInline = !match && !String(children).includes("\n");
                     if (isInline) {

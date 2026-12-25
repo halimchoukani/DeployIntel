@@ -149,10 +149,10 @@ export function MembersTab({ project }: MembersTabProps) {
         setIsInviteModalOpen(false);
         setInviteFeedback(null);
       }, 1400);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setInviteFeedback({
         type: "error",
-        message: err.message || "Failed to invite member. Please check the email and try again.",
+        message: err instanceof Error ? err.message : "Failed to invite member. Please check the email and try again.",
       });
     }
   };
@@ -165,8 +165,8 @@ export function MembersTab({ project }: MembersTabProps) {
         payload: { role: selectedNewRole },
       });
       setRoleChangeTarget(null);
-    } catch (err: any) {
-      alert(err.message || "Failed to update role");
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : "Failed to update role");
     }
   };
 
@@ -175,8 +175,8 @@ export function MembersTab({ project }: MembersTabProps) {
     try {
       await removeMemberMutation.mutateAsync(memberToRemove.id);
       setMemberToRemove(null);
-    } catch (err: any) {
-      alert(err.message || "Failed to remove member");
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : "Failed to remove member");
     }
   };
 
@@ -184,8 +184,8 @@ export function MembersTab({ project }: MembersTabProps) {
     if (!confirm("Are you sure you want to revoke this pending invitation?")) return;
     try {
       await revokeInvitationMutation.mutateAsync(invitationId);
-    } catch (err: any) {
-      alert(err.message || "Failed to revoke invitation");
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : "Failed to revoke invitation");
     }
   };
 

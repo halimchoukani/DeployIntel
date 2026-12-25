@@ -83,14 +83,18 @@ function NewProjectPageContent() {
   const searchParams = useSearchParams();
   const [githubPat, setGithubPat] = useState<string | undefined>(undefined);
 
-  // On mount: read PAT stored by projects page banner/modal, switch to github tab if redirected
+  // On mount: read PAT stored by projects page banner/modal
   useEffect(() => {
     const stored = sessionStorage.getItem("github_pat_temp");
     if (stored) {
-      setGithubPat(stored);
-      setPatInputLocal(stored);
+      queueMicrotask(() => {
+        setGithubPat(stored);
+        setPatInputLocal(stored);
+      });
     }
-    if (searchParams.get("tab") === "github") setMode("github");
+    if (searchParams?.get("tab") === "github") {
+      queueMicrotask(() => setMode("github"));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

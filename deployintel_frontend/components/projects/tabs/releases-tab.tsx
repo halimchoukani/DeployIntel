@@ -182,12 +182,6 @@ function ScoreGauge({ score, decision, size = 72 }: { score: number; decision?: 
   const prefersReducedMotion = typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Live region for score announcements
-  const [announcedScore, setAnnouncedScore] = useState(score);
-  useEffect(() => {
-    setAnnouncedScore(score);
-  }, [score]);
-
   return (
     <div className="relative flex flex-col items-center justify-center">
       {/* Live region for screen readers - announces score changes */}
@@ -480,8 +474,8 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
       });
       setIsCreateOpen(false);
       refetch();
-    } catch (err: any) {
-      setCreateError(err.message || "Failed to create release");
+    } catch (err: unknown) {
+      setCreateError(err instanceof Error ? err.message : "Failed to create release");
     }
   };
 
@@ -914,9 +908,9 @@ export function ReleasesTab({ project, onNavigateToTestHistory }: ReleasesTabPro
                     description="Overall test suite pass rate across all executed test runs for this release."
                     findings={selected.testRuns ? {
                       critical: 0,
-                      high: selected.testRuns.filter((t: any) => t.status === "FAILED").length,
-                      medium: selected.testRuns.filter((t: any) => t.status === "RUNNING").length,
-                      low: selected.testRuns.filter((t: any) => t.status === "PASSED").length,
+                      high: selected.testRuns.filter((t) => t.status === "FAILED").length,
+                      medium: selected.testRuns.filter((t) => t.status === "RUNNING").length,
+                      low: selected.testRuns.filter((t) => t.status === "PASSED").length,
                     } : undefined}
                     weight="15%"
                   />

@@ -4,7 +4,7 @@ import React, { useState, useRef } from "react";
 import { useAuthUser } from "@/hooks/use-auth-user";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { editProfile } from "@/lib/api/user";
+import { editProfile, changePassword } from "@/lib/api/user";
 import { uploadToCloudinary } from "@/lib/api/cloudinary";
 import { clearAuthSession } from "@/lib/auth/session";
 import { ThemeSelector } from "@/components/ui/theme-toggle";
@@ -23,7 +23,9 @@ function getInitialFormData(user: ProfileUser | undefined) {
     firstName: fName,
     lastName: lName,
     phone: user?.phone || "",
-    avatarUrl: user?.avatarUrl || ""
+    avatarUrl: user?.avatarUrl || "",
+    company: user?.company || "",
+    location: user?.location || ""
   };
 }
 
@@ -49,6 +51,8 @@ interface ProfileUser {
   lastName?: string;
   phone?: string;
   avatarUrl?: string;
+  company?: string;
+  location?: string;
 }
 
 function ProfileContent({ user }: { user: ProfileUser | undefined }) {
@@ -62,6 +66,29 @@ function ProfileContent({ user }: { user: ProfileUser | undefined }) {
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [pwFeedback, setPwFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [isChangingPw, setIsChangingPw] = useState(false);
+
+  const handleChangePassword = async () => {
+    setPwFeedback(null);
+    if (!currentPassword || newPassword.length < 8) {
+      setPwFeedback({ ok: false, message: "Enter current password and a new password (min 8 chars)." });
+      return;
+    }
+    setIsChangingPw(true);
+    try {
+      const res = await changePassword({ currentPassword, newPassword });
+      setPwFeedback(res);
+      if (res.ok) {
+        setCurrentPassword("");
+        setNewPassword("");
+      }
+    } finally {
+      setIsChangingPw(false);
+    }
+  };
 
   const handleSaveProfile = async () => {
     setIsSaving(true);
@@ -71,6 +98,8 @@ function ProfileContent({ user }: { user: ProfileUser | undefined }) {
         lastName: formData.lastName,
         phone: formData.phone,
         avatarUrl: formData.avatarUrl,
+        company: formData.company,
+        location: formData.location,
       };
       const res = await editProfile(payload);
       if (res) {
@@ -315,6 +344,27 @@ function ProfileContent({ user }: { user: ProfileUser | undefined }) {
               <input type="text" defaultValue={role} readOnly className="w-full h-10 px-3 bg-input-bg border border-input-border rounded-lg text-sm text-muted-foreground outline-none" />
             </div>
 
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Company</label>
+              <input
+                type="text"
+                value={formData.company}
+                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                placeholder="e.g. DeployIntel Inc."
+                className="w-full h-10 px-3 bg-input-bg border border-input-border focus:border-ring focus:ring-1 focus:ring-ring/20 rounded-lg text-sm text-foreground outline-none transition-all"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Location</label>
+              <input
+                type="text"
+                value={formData.location}
+                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                placeholder="e.g. Paris, France"
+                className="w-full h-10 px-3 bg-input-bg border border-input-border focus:border-ring focus:ring-1 focus:ring-ring/20 rounded-lg text-sm text-foreground outline-none transition-all"
+              />
+            </div>
+
             <div className="col-span-2">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Git Identity</label>
               <div className="flex items-center gap-3 h-10 px-3 bg-input-bg border border-input-border rounded-lg text-sm">
@@ -374,6 +424,49 @@ function ProfileContent({ user }: { user: ProfileUser | undefined }) {
                 <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${isWeeklySummaryEnabled ? "translate-x-4" : "translate-x-0"}`} />
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* Security / Change Password */}
+        <div className="bg-card p-6 rounded-2xl border border-card-border shadow-sm space-y-4">
+          <div>
+            <h3 className="text-lg font-bold text-foreground mb-1">Change Password</h3>
+            <p className="text-sm text-muted-foreground">Update your account password securely (minimum 8 characters).</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Current Password</label>
+              <input
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full h-10 px-3 bg-input-bg border border-input-border rounded-lg text-sm text-foreground outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">New Password</label>
+              <input
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full h-10 px-3 bg-input-bg border border-input-border rounded-lg text-sm text-foreground outline-none"
+              />
+            </div>
+          </div>
+          {pwFeedback && (
+            <p className={`text-xs font-medium ${pwFeedback.ok ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+              {pwFeedback.message}
+            </p>
+          )}
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={handleChangePassword}
+              disabled={isChangingPw}
+              className="px-4 py-2 rounded-lg bg-[#5850ec] hover:bg-[#4d44e7] text-white text-xs font-semibold disabled:opacity-50"
+            >
+              {isChangingPw ? "Updating..." : "Update Password"}
+            </button>
           </div>
         </div>
       </div>

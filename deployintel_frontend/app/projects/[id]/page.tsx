@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, use } from "react";
+import React, { useState, use, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useProject } from "@/hooks/use-projects";
@@ -32,6 +32,29 @@ import {
   Users,
 } from "lucide-react";
 
+const VALID_TABS = [
+  "overview",
+  "commits",
+  "deployments",
+  "releases",
+  "test-history",
+  "environments",
+  "insights",
+  "policies",
+  "members",
+  "settings",
+];
+
+const FALLBACK_CREATED_AT = new Date(Date.now() - 30 * 86400000).toISOString();
+const FALLBACK_UPDATED_AT = new Date(Date.now() - 1000 * 60 * 18).toISOString();
+
+const emptySubscribe = () => () => {};
+function getUrlTabSnapshot(): string | null {
+  if (typeof window === "undefined") return null;
+  const urlTab = new URLSearchParams(window.location.search).get("tab");
+  return urlTab && VALID_TABS.includes(urlTab) ? urlTab : null;
+}
+
 export default function ProjectDetailsPage({
   params,
 }: {
@@ -41,22 +64,12 @@ export default function ProjectDetailsPage({
   const router = useRouter();
 
   const { data: liveProject, isLoading, error } = useProject(id);
-  const [activeTab, setActiveTab] = useState<string>("overview");
+  const urlTab = useSyncExternalStore(emptySubscribe, getUrlTabSnapshot, () => null);
+  const [selectedTab, setSelectedTab] = useState<string | null>(null);
+  const activeTab = selectedTab ?? urlTab ?? "overview";
+  const setActiveTab = setSelectedTab;
   const [isAnalysisModalOpen, setIsAnalysisModalOpen] = useState<boolean>(false);
   const [isGateCheckModalOpen, setIsGateCheckModalOpen] = useState<boolean>(false);
-
-  // Read URL tab query parameter on mount if present
-  React.useEffect(() => {
-    if (typeof window !== "undefined") {
-      const urlTab = new URLSearchParams(window.location.search).get("tab");
-      if (
-        urlTab &&
-        ["overview", "commits", "deployments", "releases", "test-history", "environments", "insights", "policies", "members", "settings"].includes(urlTab)
-      ) {
-        setActiveTab(urlTab);
-      }
-    }
-  }, []);
 
   // Fallback project for design preview
   const project: Project = liveProject || {
@@ -69,8 +82,8 @@ export default function ProjectDetailsPage({
     language: "TypeScript",
     ownerId: "user-1",
     status: "ACTIVE",
-    createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 1000 * 60 * 18).toISOString(),
+    createdAt: FALLBACK_CREATED_AT,
+    updatedAt: FALLBACK_UPDATED_AT,
   };
 
   const tabs = [

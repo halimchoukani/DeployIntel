@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, use } from "react";
+import React, { useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { useProject, useUpdateProject } from "@/hooks/use-projects";
 
@@ -13,27 +13,34 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
   const { data: project, isLoading: isProjectLoading, error: projectError } = useProject(id);
   const updateProjectMutation = useUpdateProject(id);
 
-  const [form, setForm] = useState({
-    name: "",
-    description: "",
-    repositoryUrl: "",
-    defaultBranch: "",
-    language: "",
-    status: "ACTIVE" as "ACTIVE" | "ARCHIVED",
-  });
+  const [draft, setDraft] = useState<{
+    name: string;
+    description: string;
+    repositoryUrl: string;
+    defaultBranch: string;
+    language: string;
+    status: "ACTIVE" | "ARCHIVED";
+  } | null>(null);
 
-  useEffect(() => {
-    if (project) {
-      setForm({
-        name: project.name,
-        description: project.description || "",
-        repositoryUrl: project.repositoryUrl,
-        defaultBranch: project.defaultBranch,
-        language: project.language || "",
-        status: project.status,
-      });
-    }
-  }, [project]);
+  const form = draft ?? {
+    name: project?.name ?? "",
+    description: project?.description || "",
+    repositoryUrl: project?.repositoryUrl ?? "",
+    defaultBranch: project?.defaultBranch ?? "",
+    language: project?.language || "",
+    status: (project?.status ?? "ACTIVE") as "ACTIVE" | "ARCHIVED",
+  };
+
+  const setForm = (
+    updater:
+      | typeof form
+      | ((prev: typeof form) => typeof form)
+  ) => {
+    setDraft((prev) => {
+      const base = prev ?? form;
+      return typeof updater === "function" ? updater(base) : updater;
+    });
+  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -184,7 +191,7 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
             <select
               id="edit-status"
               value={form.status}
-              onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as any }))}
+              onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as "ACTIVE" | "ARCHIVED" }))}
               className="input-field"
             >
               <option value="ACTIVE">Active</option>

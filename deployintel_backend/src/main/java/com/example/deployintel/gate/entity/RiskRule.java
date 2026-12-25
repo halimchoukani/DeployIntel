@@ -20,6 +20,9 @@ public class RiskRule {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(name = "project_id")
+    private UUID projectId;
+
     @Column(nullable = false, length = 150)
     private String name;
 

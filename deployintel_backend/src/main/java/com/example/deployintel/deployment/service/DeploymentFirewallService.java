@@ -340,7 +340,7 @@ public class DeploymentFirewallService {
                 .orElse(null);
         if (a == null) return null;
 
-        DeploymentRiskEngineService.FactorWeights w = riskEngineService.loadConfiguredWeights();
+        DeploymentRiskEngineService.FactorWeights w = riskEngineService.loadConfiguredWeights(d.getProject().getId());
         List<String> sensitive = versionDiffRepository.findFirstByDeploymentIdOrderByCreatedAtDesc(deploymentId)
                 .map(diff -> versionDiffService.readStringList(diff.getSensitiveModules()))
                 .orElse(List.of());

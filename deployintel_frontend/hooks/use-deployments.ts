@@ -17,6 +17,10 @@ import {
   listAuditLogs,
   listRiskRules,
   updateRiskRule,
+  listProjectRiskRules,
+  createProjectRiskRule,
+  updateProjectRiskRule,
+  deleteProjectRiskRule,
   approveDeployment,
   blockDeployment,
   overrideDeployment,
@@ -122,4 +126,41 @@ export function useRiskRules() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["risk-rules"] }),
   });
   return { ...query, update };
+}
+
+export function useProjectRiskRules(projectId: string) {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ["project-risk-rules", projectId] });
+
+  const query = useQuery({
+    queryKey: ["project-risk-rules", projectId],
+    queryFn: () => listProjectRiskRules(projectId),
+    enabled: !!projectId,
+  });
+
+  const create = useMutation({
+    mutationFn: (payload: Pick<RiskRuleItem, "name" | "category" | "weight" | "threshold" | "severity" | "enabled">) =>
+      createProjectRiskRule(projectId, payload),
+    onSuccess: invalidate,
+  });
+
+  const update = useMutation({
+    mutationFn: (args: { ruleId: string; payload: Partial<Pick<RiskRuleItem, "name" | "weight" | "threshold" | "enabled">> }) =>
+      updateProjectRiskRule(projectId, args.ruleId, args.payload),
+    onSuccess: invalidate,
+  });
+
+  const remove = useMutation({
+    mutationFn: (ruleId: string) => deleteProjectRiskRule(projectId, ruleId),
+    onSuccess: invalidate,
+  });
+
+  return {
+    rules: query.data?.rules ?? [],
+    canEdit: query.data?.canEdit ?? false,
+    isLoading: query.isLoading,
+    create,
+    update,
+    remove,
+  };
 }

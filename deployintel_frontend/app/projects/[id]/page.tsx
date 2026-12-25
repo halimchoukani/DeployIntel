@@ -3,7 +3,7 @@
 import React, { useState, use, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useProject } from "@/hooks/use-projects";
-import { useDeployments, useRiskRules } from "@/hooks/use-deployments";
+import { useDeployments, useProjectRiskRules } from "@/hooks/use-deployments";
 import { useReleases } from "@/hooks/use-releases";
 import { useTestHistory } from "@/hooks/use-gate";
 import { ProjectHeader } from "@/components/projects/project-header";
@@ -16,6 +16,7 @@ import { ReleasesTab } from "@/components/projects/tabs/releases-tab";
 import { EnvironmentsTab } from "@/components/projects/tabs/environments-tab";
 import { TestHistoryTab } from "@/components/projects/tabs/test-history-tab";
 import { MembersTab } from "@/components/projects/tabs/members-tab";
+import { RiskRulesTab } from "@/components/projects/tabs/risk-rules-tab";
 import { GateCheckModal } from "@/components/projects/gate-check-modal";
 import {
   Activity,
@@ -26,6 +27,7 @@ import {
   Box,
   History,
   Users,
+  Sliders,
 } from "lucide-react";
 
 const VALID_TABS = [
@@ -35,6 +37,7 @@ const VALID_TABS = [
   "releases",
   "test-history",
   "environments",
+  "risk-rules",
   "members",
   "settings",
 ];
@@ -57,7 +60,7 @@ export default function ProjectDetailsPage({
   const { data: deployments = [] } = useDeployments(id);
   const { data: releases = [] } = useReleases(id);
   const { data: testRuns = [] } = useTestHistory(id);
-  const { data: riskRules = [] } = useRiskRules();
+  const { rules: riskRules } = useProjectRiskRules(id);
 
   const urlTab = useSyncExternalStore(emptySubscribe, getUrlTabSnapshot, () => null);
   const [selectedTab, setSelectedTab] = useState<string | null>(null);
@@ -105,6 +108,7 @@ export default function ProjectDetailsPage({
     { id: "commits", label: "Commits", icon: GitCommit },
     { id: "test-history", label: "Test History", icon: History, count: testRuns.length },
     { id: "environments", label: "Test Environments", icon: Box },
+    { id: "risk-rules", label: "Risk Rules", icon: Sliders, count: riskRules.length },
     { id: "members", label: "Team & Members", icon: Users },
     { id: "settings", label: "CI/CD & Settings", icon: Settings },
   ];
@@ -120,6 +124,7 @@ export default function ProjectDetailsPage({
 
       {/* 2. Live Project KPIs */}
       <ProjectKpis
+        projectId={project.id}
         latestRiskScore={latest?.riskScore != null ? Number(latest.riskScore) : null}
         latestRiskLevel={latest?.riskLevel ?? null}
         allowedCount={allowedCount}
@@ -197,6 +202,7 @@ export default function ProjectDetailsPage({
           />
         )}
         {activeTab === "environments" && <EnvironmentsTab project={project} />}
+        {activeTab === "risk-rules" && <RiskRulesTab project={project} />}
         {activeTab === "members" && <MembersTab project={project} />}
         {activeTab === "settings" && <SettingsTab project={project} />}
       </div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ShieldCheck, Tag, History, Sliders, ArrowUpRight } from "lucide-react";
 
 interface ProjectKpisProps {
+  projectId: string;
   latestRiskScore: number | null;
   latestRiskLevel: string | null;
   allowedCount: number;
@@ -16,6 +17,7 @@ interface ProjectKpisProps {
 }
 
 export function ProjectKpis({
+  projectId,
   latestRiskScore,
   latestRiskLevel,
   allowedCount,
@@ -134,7 +136,7 @@ export function ProjectKpis({
         </div>
         <div className="mt-4 pt-2 border-t border-card-border flex items-center justify-between text-[11px]">
           <span className="text-muted-foreground">BR12 configurable</span>
-          <Link href="/analyses" className="text-accent font-semibold hover:underline inline-flex items-center gap-0.5">
+          <Link href={`/projects/${projectId}?tab=risk-rules`} className="text-accent font-semibold hover:underline inline-flex items-center gap-0.5">
             Configure <ArrowUpRight className="w-3 h-3" />
           </Link>
         </div>

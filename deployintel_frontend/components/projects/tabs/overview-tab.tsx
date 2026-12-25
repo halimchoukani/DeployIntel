@@ -238,9 +238,13 @@ export function OverviewTab({
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">Active weights used by the deterministic Risk Engine</p>
             </div>
-            <Link href="/analyses" className="text-xs font-semibold text-accent hover:underline">
+            <button
+              type="button"
+              onClick={() => onNavigateToTab("risk-rules")}
+              className="text-xs font-semibold text-accent hover:underline"
+            >
               Configure →
-            </Link>
+            </button>
           </div>
 
           {activeRules.length === 0 ? (

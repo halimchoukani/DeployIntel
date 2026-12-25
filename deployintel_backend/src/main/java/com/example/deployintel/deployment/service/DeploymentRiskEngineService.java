@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Deterministic Deployment Risk Engine aligned with Cahier des charges §7.7 & BR03–BR08.
@@ -63,7 +64,8 @@ public class DeploymentRiskEngineService {
 
     @Transactional
     public DeploymentRiskResponse evaluateAndPersist(Deployment deployment, RiskEvidence evidence) {
-        FactorWeights weights = loadConfiguredWeights();
+        UUID projectId = deployment.getProject() != null ? deployment.getProject().getId() : null;
+        FactorWeights weights = loadConfiguredWeights(projectId);
 
         double securityRisk = computeSecurityRisk(evidence);
         double testRisk = computeTestRisk(evidence);
@@ -190,7 +192,20 @@ public class DeploymentRiskEngineService {
     }
 
     public FactorWeights loadConfiguredWeights() {
-        List<RiskRule> rules = riskRuleRepository.findByEnabledTrue();
+        return loadConfiguredWeights(null);
+    }
+
+    public FactorWeights loadConfiguredWeights(UUID projectId) {
+        List<RiskRule> rules = List.of();
+        if (projectId != null) {
+            rules = riskRuleRepository.findByProjectIdAndEnabledTrue(projectId);
+        }
+        if (rules.isEmpty()) {
+            rules = riskRuleRepository.findByProjectIdIsNullAndEnabledTrue();
+        }
+        if (rules.isEmpty()) {
+            rules = riskRuleRepository.findByEnabledTrue();
+        }
         Double sec = null, test = null, perf = null, reg = null;
         for (RiskRule r : rules) {
             if (r.getName() == null || !r.getName().startsWith("Spec Factor:")) continue;

@@ -4,6 +4,7 @@ import com.example.deployintel.audit.service.AuditService;
 import com.example.deployintel.auth.security.UserPrincipal;
 import com.example.deployintel.gate.entity.RiskRule;
 import com.example.deployintel.gate.repository.RiskRuleRepository;
+import com.example.deployintel.gate.service.RiskRuleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,14 +15,16 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/risk-rules")
+@RequestMapping("/api/v1")
 @RequiredArgsConstructor
 public class RiskRuleController {
 
     private final RiskRuleRepository riskRuleRepository;
+    private final RiskRuleService riskRuleService;
     private final AuditService auditService;
 
     public record UpdateRiskRuleRequest(
@@ -31,15 +34,69 @@ public class RiskRuleController {
             Boolean enabled
     ) {}
 
-    @GetMapping
-    public ResponseEntity<List<RiskRule>> list() {
-        return ResponseEntity.ok(riskRuleRepository.findAll());
+    // ─── Per-Project Risk Rules (OWNER, SECURITY_ANALYST, or ADMIN) ──────────
+
+    @GetMapping("/projects/{projectId}/risk-rules")
+    public ResponseEntity<Map<String, Object>> listProjectRules(
+            @PathVariable UUID projectId,
+            Authentication authentication
+    ) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        List<RiskRule> rules = riskRuleService.getProjectRules(projectId);
+        boolean canEdit = riskRuleService.canModifyProjectRules(principal, projectId);
+        return ResponseEntity.ok(Map.of(
+                "rules", rules,
+                "canEdit", canEdit
+        ));
     }
 
-    @PostMapping
+    @PostMapping("/projects/{projectId}/risk-rules")
+    public ResponseEntity<RiskRule> createProjectRule(
+            @PathVariable UUID projectId,
+            @RequestBody RiskRule rule,
+            Authentication authentication
+    ) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(riskRuleService.createProjectRule(principal, projectId, rule));
+    }
+
+    @PutMapping("/projects/{projectId}/risk-rules/{ruleId}")
+    public ResponseEntity<RiskRule> updateProjectRule(
+            @PathVariable UUID projectId,
+            @PathVariable UUID ruleId,
+            @RequestBody UpdateRiskRuleRequest request,
+            Authentication authentication
+    ) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        return ResponseEntity.ok(riskRuleService.updateProjectRule(
+                principal, projectId, ruleId, request.name(), request.weight(), request.threshold(), request.enabled()
+        ));
+    }
+
+    @DeleteMapping("/projects/{projectId}/risk-rules/{ruleId}")
+    public ResponseEntity<Void> deleteProjectRule(
+            @PathVariable UUID projectId,
+            @PathVariable UUID ruleId,
+            Authentication authentication
+    ) {
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        riskRuleService.deleteProjectRule(principal, projectId, ruleId);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ─── Global Default Templates ────────────────────────────────────────────
+
+    @GetMapping("/risk-rules")
+    public ResponseEntity<List<RiskRule>> listGlobalTemplates() {
+        return ResponseEntity.ok(riskRuleService.getGlobalTemplates());
+    }
+
+    @PostMapping("/risk-rules")
     @PreAuthorize("hasAnyRole('ADMIN','SECURITY_ANALYST')")
-    public ResponseEntity<RiskRule> create(@RequestBody RiskRule rule, Authentication authentication) {
+    public ResponseEntity<RiskRule> createGlobal(@RequestBody RiskRule rule, Authentication authentication) {
         rule.setId(null);
+        rule.setProjectId(null);
         if (rule.getVersion() == null || rule.getVersion().isBlank()) rule.setVersion("spec-1.0");
         rule.setCreatedAt(OffsetDateTime.now());
         RiskRule saved = riskRuleRepository.save(rule);
@@ -49,9 +106,9 @@ public class RiskRuleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/risk-rules/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','SECURITY_ANALYST')")
-    public ResponseEntity<RiskRule> update(
+    public ResponseEntity<RiskRule> updateGlobal(
             @PathVariable UUID id,
             @RequestBody UpdateRiskRuleRequest request,
             Authentication authentication
@@ -71,9 +128,9 @@ public class RiskRuleController {
         return ResponseEntity.ok(saved);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/risk-rules/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> delete(@PathVariable UUID id, Authentication authentication) {
+    public ResponseEntity<Void> deleteGlobal(@PathVariable UUID id, Authentication authentication) {
         riskRuleRepository.deleteById(id);
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         auditService.record(principal.getId(), principal.getUsername(), "RISK_RULE", id,

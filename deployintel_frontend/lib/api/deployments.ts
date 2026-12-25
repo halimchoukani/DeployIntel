@@ -142,14 +142,20 @@ export interface AuditLogItem {
 
 export interface RiskRuleItem {
   id: string;
+  projectId: string | null;
   name: string;
   category: "SECURITY" | "PERFORMANCE" | "REGRESSION" | "TEST";
   weight: number;
   threshold: number | null;
-  severity: string | null;
+  severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL" | null;
   enabled: boolean;
   version: string;
   createdAt: string;
+}
+
+export interface ProjectRiskRulesResponse {
+  rules: RiskRuleItem[];
+  canEdit: boolean;
 }
 
 function headers(): HeadersInit {
@@ -320,4 +326,46 @@ export async function updateRiskRule(
       body: JSON.stringify(payload),
     })
   );
+}
+
+export async function listProjectRiskRules(projectId: string): Promise<ProjectRiskRulesResponse> {
+  return handleJson(await fetch(`/api/v1/projects/${projectId}/risk-rules`, { headers: headers() }));
+}
+
+export async function createProjectRiskRule(
+  projectId: string,
+  payload: Pick<RiskRuleItem, "name" | "category" | "weight" | "threshold" | "severity" | "enabled">
+): Promise<RiskRuleItem> {
+  return handleJson(
+    await fetch(`/api/v1/projects/${projectId}/risk-rules`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify(payload),
+    })
+  );
+}
+
+export async function updateProjectRiskRule(
+  projectId: string,
+  ruleId: string,
+  payload: Partial<Pick<RiskRuleItem, "name" | "weight" | "threshold" | "enabled">>
+): Promise<RiskRuleItem> {
+  return handleJson(
+    await fetch(`/api/v1/projects/${projectId}/risk-rules/${ruleId}`, {
+      method: "PUT",
+      headers: headers(),
+      body: JSON.stringify(payload),
+    })
+  );
+}
+
+export async function deleteProjectRiskRule(projectId: string, ruleId: string): Promise<void> {
+  const res = await fetch(`/api/v1/projects/${projectId}/risk-rules/${ruleId}`, {
+    method: "DELETE",
+    headers: headers(),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error((body as { message?: string }).message || `Request failed (${res.status})`);
+  }
 }

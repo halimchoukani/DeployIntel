@@ -13,9 +13,9 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
     <div className="min-h-screen bg-background">
       <Sidebar />
       <DashboardTopbar />
-      <main className="ml-[220px] pt-14 min-h-[calc(100vh-3.5rem)] flex">
+      <main className="ml-[220px] pt-14 min-h-screen flex">
         <SettingsSidebar />
-        <div className="flex-1 bg-card border-l border-card-border">
+        <div className="flex-1 bg-background">
           {children}
         </div>
       </main>

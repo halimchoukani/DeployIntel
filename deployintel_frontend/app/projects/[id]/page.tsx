@@ -2,29 +2,25 @@
 
 import React, { useState, use, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useProject } from "@/hooks/use-projects";
-import type { Project } from "@/lib/api/project";
+import { useDeployments, useRiskRules } from "@/hooks/use-deployments";
+import { useReleases } from "@/hooks/use-releases";
+import { useTestHistory } from "@/hooks/use-gate";
 import { ProjectHeader } from "@/components/projects/project-header";
 import { ProjectKpis } from "@/components/projects/project-kpis";
 import { OverviewTab } from "@/components/projects/tabs/overview-tab";
 import { CommitsTab } from "@/components/projects/tabs/commits-tab";
 import { DeploymentsTab } from "@/components/projects/tabs/deployments-tab";
-import { InsightsTab } from "@/components/projects/tabs/insights-tab";
-import { PoliciesTab } from "@/components/projects/tabs/policies-tab";
 import { SettingsTab } from "@/components/projects/tabs/settings-tab";
 import { ReleasesTab } from "@/components/projects/tabs/releases-tab";
 import { EnvironmentsTab } from "@/components/projects/tabs/environments-tab";
 import { TestHistoryTab } from "@/components/projects/tabs/test-history-tab";
 import { MembersTab } from "@/components/projects/tabs/members-tab";
-import { AnalysisModal } from "@/components/projects/analysis-modal";
 import { GateCheckModal } from "@/components/projects/gate-check-modal";
 import {
   Activity,
   GitCommit,
   Layers,
-  Sparkles,
-  Sliders,
   Settings,
   Tag,
   Box,
@@ -39,14 +35,9 @@ const VALID_TABS = [
   "releases",
   "test-history",
   "environments",
-  "insights",
-  "policies",
   "members",
   "settings",
 ];
-
-const FALLBACK_CREATED_AT = new Date(Date.now() - 30 * 86400000).toISOString();
-const FALLBACK_UPDATED_AT = new Date(Date.now() - 1000 * 60 * 18).toISOString();
 
 const emptySubscribe = () => () => {};
 function getUrlTabSnapshot(): string | null {
@@ -61,109 +52,116 @@ export default function ProjectDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const router = useRouter();
 
-  const { data: liveProject, isLoading, error } = useProject(id);
+  const { data: project, isLoading, error } = useProject(id);
+  const { data: deployments = [] } = useDeployments(id);
+  const { data: releases = [] } = useReleases(id);
+  const { data: testRuns = [] } = useTestHistory(id);
+  const { data: riskRules = [] } = useRiskRules();
+
   const urlTab = useSyncExternalStore(emptySubscribe, getUrlTabSnapshot, () => null);
   const [selectedTab, setSelectedTab] = useState<string | null>(null);
   const activeTab = selectedTab ?? urlTab ?? "overview";
-  const setActiveTab = setSelectedTab;
-  const [isAnalysisModalOpen, setIsAnalysisModalOpen] = useState<boolean>(false);
-  const [isGateCheckModalOpen, setIsGateCheckModalOpen] = useState<boolean>(false);
-
-  // Fallback project for design preview
-  const project: Project = liveProject || {
-    id: id || "proj-dev-01",
-    name: "Checkout Core Service",
-    description:
-      "High-throughput microservice handling customer transactions, payment gateways, and tokenized authorization.",
-    repositoryUrl: "https://github.com/deployintel/checkout-engine",
-    defaultBranch: "main",
-    language: "TypeScript",
-    ownerId: "user-1",
-    status: "ACTIVE",
-    createdAt: FALLBACK_CREATED_AT,
-    updatedAt: FALLBACK_UPDATED_AT,
-  };
-
-  const tabs = [
-    { id: "overview", label: "Overview & Health", icon: Activity },
-    { id: "commits", label: "Commits", icon: GitCommit, count: 8 },
-    { id: "deployments", label: "Deployments", icon: Layers, count: 5 },
-    { id: "releases", label: "Releases", icon: Tag },
-    { id: "test-history", label: "Test History", icon: History },
-    { id: "environments", label: "Test Environments", icon: Box },
-    { id: "insights", label: "AI Blast Radius", icon: Sparkles },
-    { id: "policies", label: "Gate Guardrails", icon: Sliders },
-    { id: "members", label: "Team & Members", icon: Users },
-    { id: "settings", label: "CI/CD & Settings", icon: Settings },
-  ];
+  const [isGateCheckModalOpen, setIsGateCheckModalOpen] = useState(false);
 
   if (isLoading) {
     return (
       <div className="px-8 py-12 max-w-[1400px]">
         <div className="flex flex-col items-center justify-center py-24 gap-3">
           <div className="w-8 h-8 border-3 border-card-border border-t-[#5850ec] rounded-full animate-spin" />
-          <p className="text-xs text-muted-foreground font-medium">Loading project telemetry & gate policies…</p>
+          <p className="text-xs text-muted-foreground font-medium">Loading project details…</p>
         </div>
       </div>
     );
   }
 
+  if (error || !project) {
+    return (
+      <div className="px-8 py-24 max-w-[1400px] text-center space-y-3">
+        <p className="text-base font-bold text-foreground">Project not found</p>
+        <p className="text-xs text-muted-foreground">
+          {error instanceof Error ? error.message : "This project does not exist or you do not have access."}
+        </p>
+        <Link href="/projects" className="inline-block text-xs font-semibold text-[#5850ec] hover:underline">
+          ← Back to Projects
+        </Link>
+      </div>
+    );
+  }
+
+  const latest = deployments[0];
+  const allowedCount = deployments.filter(
+    (d) => d.decision === "ALLOW" || d.decision === "OVERRIDE_ALLOW"
+  ).length;
+  const blockedCount = deployments.filter(
+    (d) => d.decision === "BLOCK" || d.decision === "OVERRIDE_BLOCK"
+  ).length;
+  const activeRulesCount = riskRules.filter((r) => r.enabled).length;
+
+  const tabs: { id: string; label: string; icon: React.ComponentType<{ className?: string }>; count?: number }[] = [
+    { id: "overview", label: "Overview", icon: Activity },
+    { id: "deployments", label: "Deployments", icon: Layers, count: deployments.length },
+    { id: "releases", label: "Releases", icon: Tag, count: releases.length },
+    { id: "commits", label: "Commits", icon: GitCommit },
+    { id: "test-history", label: "Test History", icon: History, count: testRuns.length },
+    { id: "environments", label: "Test Environments", icon: Box },
+    { id: "members", label: "Team & Members", icon: Users },
+    { id: "settings", label: "CI/CD & Settings", icon: Settings },
+  ];
+
   return (
     <div className="px-8 py-8 max-w-[1400px] mx-auto min-h-screen">
-      {/* 1. Project Hero Header */}
+      {/* 1. Project Header */}
       <ProjectHeader
         project={project}
-        onRunAnalysis={() => setIsAnalysisModalOpen(true)}
+        lastEvaluatedAt={latest?.completedAt ?? latest?.createdAt ?? null}
         onTriggerGateCheck={() => setIsGateCheckModalOpen(true)}
       />
 
-      {/* 2. Key Performance Indicators */}
+      {/* 2. Live Project KPIs */}
       <ProjectKpis
-        riskScore={18}
-        approvalRate="97.4%"
-        mttv="1.8s"
-        activePolicies={5}
+        latestRiskScore={latest?.riskScore != null ? Number(latest.riskScore) : null}
+        latestRiskLevel={latest?.riskLevel ?? null}
+        allowedCount={allowedCount}
+        blockedCount={blockedCount}
+        totalDeployments={deployments.length}
+        releasesCount={releases.length}
+        testRunsCount={testRuns.length}
+        activeRulesCount={activeRulesCount}
       />
 
       {/* 3. Navigation Tabs */}
-      <div className="border-b border-card-border mb-6 flex items-center justify-between gap-4 overflow-x-auto scrollbar-none">
-        <div className="flex items-center gap-1 -mb-px">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 py-3 px-4 text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
-                  isActive
-                    ? "border-[#5850ec] dark:border-indigo-400 text-[#5850ec] dark:text-indigo-400"
-                    : "border-transparent text-muted-foreground hover:text-foreground hover:border-zinc-400"
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${isActive ? "text-[#5850ec] dark:text-indigo-400" : "text-muted-foreground"}`} />
-                <span>{tab.label}</span>
-                {tab.count !== undefined && (
-                  <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                      isActive ? "bg-indigo-50 dark:bg-indigo-950/60 text-[#5850ec] dark:text-indigo-400" : "bg-muted text-muted-foreground border border-card-border"
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Live sync indicator */}
-        <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground pb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          <span>Real-time telemetry connected</span>
-        </div>
+      <div className="border-b border-card-border mb-6 flex items-center gap-1 overflow-x-auto scrollbar-none">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSelectedTab(tab.id)}
+              className={`flex items-center gap-2 py-3 px-4 text-xs font-semibold border-b-2 transition-all whitespace-nowrap -mb-px ${
+                isActive
+                  ? "border-[#5850ec] dark:border-indigo-400 text-[#5850ec] dark:text-indigo-400"
+                  : "border-transparent text-muted-foreground hover:text-foreground hover:border-zinc-400"
+              }`}
+            >
+              <Icon className={`w-4 h-4 ${isActive ? "text-[#5850ec] dark:text-indigo-400" : "text-muted-foreground"}`} />
+              <span>{tab.label}</span>
+              {tab.count !== undefined && tab.count > 0 && (
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                    isActive
+                      ? "bg-indigo-50 dark:bg-indigo-950/60 text-[#5850ec] dark:text-indigo-400"
+                      : "bg-muted text-muted-foreground border border-card-border"
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* 4. Active Tab Content */}
@@ -171,21 +169,25 @@ export default function ProjectDetailsPage({
         {activeTab === "overview" && (
           <OverviewTab
             project={project}
-            onOpenAnalysis={() => setIsAnalysisModalOpen(true)}
-            onNavigateToTab={(tab) => setActiveTab(tab)}
+            deployments={deployments}
+            releases={releases}
+            testRuns={testRuns}
+            riskRules={riskRules}
+            onNavigateToTab={setSelectedTab}
+            onTriggerGateCheck={() => setIsGateCheckModalOpen(true)}
           />
         )}
         {activeTab === "commits" && (
           <CommitsTab
             project={project}
-            onRunAnalysis={() => setIsAnalysisModalOpen(true)}
+            onRunAnalysis={() => setIsGateCheckModalOpen(true)}
           />
         )}
         {activeTab === "deployments" && <DeploymentsTab project={project} />}
         {activeTab === "releases" && (
           <ReleasesTab
             project={project}
-            onNavigateToTestHistory={() => setActiveTab("test-history")}
+            onNavigateToTestHistory={() => setSelectedTab("test-history")}
           />
         )}
         {activeTab === "test-history" && (
@@ -195,20 +197,11 @@ export default function ProjectDetailsPage({
           />
         )}
         {activeTab === "environments" && <EnvironmentsTab project={project} />}
-        {activeTab === "insights" && <InsightsTab project={project} />}
-        {activeTab === "policies" && <PoliciesTab project={project} />}
         {activeTab === "members" && <MembersTab project={project} />}
         {activeTab === "settings" && <SettingsTab project={project} />}
       </div>
 
-      {/* 5. Interactive Gate Analysis Simulator Modal */}
-      <AnalysisModal
-        project={project}
-        isOpen={isAnalysisModalOpen}
-        onClose={() => setIsAnalysisModalOpen(false)}
-      />
-
-      {/* 6. Real Semgrep SAST Gate Evaluation Modal */}
+      {/* 5. Real Semgrep SAST / k6 Gate Evaluation Modal */}
       <GateCheckModal
         project={project}
         isOpen={isGateCheckModalOpen}

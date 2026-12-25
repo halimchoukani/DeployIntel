@@ -7,6 +7,8 @@ import com.example.deployintel.deployment.repository.DeploymentRepository;
 import com.example.deployintel.gate.dto.DeploymentVerdict;
 import com.example.deployintel.gate.dto.GateCheckResponse;
 import com.example.deployintel.gate.dto.K6CheckResponse;
+import com.example.deployintel.notification.entity.NotificationType;
+import com.example.deployintel.notification.service.NotificationService;
 import com.example.deployintel.project.entity.Project;
 import com.example.deployintel.release.entity.Release;
 import com.example.deployintel.release.entity.ReleaseStatus;
@@ -31,6 +33,7 @@ public class AutomatedReleaseTestService {
     private final GateService gateService;
     private final CompositeRiskScoreService compositeRiskScoreService;
     private final OllamaService ollamaService;
+    private final NotificationService notificationService;
 
     /**
      * Executes gate checks (Semgrep SAST and k6 load tests) automatically in the background
@@ -178,6 +181,44 @@ public class AutomatedReleaseTestService {
         }
 
         releaseRepository.save(release);
+
+        // ── 4. Notify project group (in-app + email) that tests completed ─────
+        try {
+            NotificationType nType = release.getStatus() == ReleaseStatus.BLOCKED
+                    ? NotificationType.DEPLOYMENT_BLOCKED
+                    : (release.getStatus() == ReleaseStatus.FAILED ? NotificationType.TEST_FAILED : NotificationType.TEST_COMPLETED);
+            String title = String.format("Tests finished for %s %s — %s",
+                    project.getName(), release.getVersionNumber(), release.getStatus().name());
+            String semgrepSummary = semgrepResult != null
+                    ? String.format("Semgrep SAST: %s (%d error(s), %d warning(s))",
+                    semgrepResult.getVerdict(), semgrepResult.getErrorCount(), semgrepResult.getWarningCount())
+                    : "Semgrep SAST: skipped";
+            String k6Summary = k6Result != null
+                    ? String.format("k6 Performance: %s (p95 %.0fms, %.1f%% checks passed)",
+                    k6Result.getVerdict(), k6Result.getP95DurationMs(), k6Result.getCheckSuccessRate())
+                    : "k6 Performance: skipped";
+            String message = String.format(
+                    "Automated gate checks finished for release %s (%s) on project \"%s\".\nFinal status: %s\n%s\n%s",
+                    release.getVersionNumber(),
+                    release.getEnvironment() != null ? release.getEnvironment().name() : "PRODUCTION",
+                    project.getName(),
+                    release.getStatus().name(),
+                    semgrepSummary,
+                    k6Summary
+            );
+            notificationService.notifyProjectGroup(
+                    project.getId(),
+                    nType,
+                    title,
+                    message,
+                    "PROJECT",
+                    project.getId(),
+                    "/projects/" + project.getId() + "?tab=test-history",
+                    true
+            );
+        } catch (Exception e) {
+            log.warn("Failed to send test-completion notification for release {}: {}", releaseId, e.getMessage());
+        }
     }
 }
 

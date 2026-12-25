@@ -1,6 +1,7 @@
 package com.example.deployintel.project.member.service;
 
 import com.example.deployintel.auth.security.UserPrincipal;
+import com.example.deployintel.notification.service.NotificationService;
 import com.example.deployintel.common.exception.ProjectAccessDeniedException;
 import com.example.deployintel.project.entity.Project;
 import com.example.deployintel.project.member.dto.InviteMemberRequest;
@@ -52,6 +53,9 @@ class ProjectMemberServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private ProjectMemberService projectMemberService;

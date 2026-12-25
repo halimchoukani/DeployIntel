@@ -4,6 +4,8 @@ import com.example.deployintel.auth.security.UserPrincipal;
 import com.example.deployintel.common.exception.ProjectAccessDeniedException;
 import com.example.deployintel.common.exception.ProjectNotFoundException;
 import com.example.deployintel.common.exception.UserNotFoundException;
+import com.example.deployintel.notification.entity.NotificationType;
+import com.example.deployintel.notification.service.NotificationService;
 import com.example.deployintel.project.entity.Project;
 import com.example.deployintel.project.member.dto.InviteMemberRequest;
 import com.example.deployintel.project.member.dto.ProjectInvitationResponse;
@@ -39,6 +41,7 @@ public class ProjectMemberService {
     private final ProjectMemberRepository projectMemberRepository;
     private final ProjectInvitationRepository projectInvitationRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     /**
      * Lists all active members of the project.
@@ -85,6 +88,17 @@ public class ProjectMemberService {
                     });
 
             log.info("Directly added user {} as {} to project {}", targetEmail, request.role(), project.getName());
+            notificationService.notifyProjectGroup(
+                    projectId,
+                    NotificationType.MEMBER_ADDED,
+                    "New member added to " + project.getName(),
+                    String.format("%s added %s (%s) to project \"%s\".",
+                            currentUser.getEmail(), targetEmail, request.role(), project.getName()),
+                    "PROJECT",
+                    projectId,
+                    "/projects/" + projectId + "?tab=members",
+                    true
+            );
             return ProjectMemberResponse.fromEntity(newMember, false);
         } else {
             // User does not exist yet -> create an invitation
@@ -110,6 +124,24 @@ public class ProjectMemberService {
             invitation = projectInvitationRepository.save(invitation);
 
             log.info("Created project invitation for email {} with role {} for project {}", targetEmail, request.role(), project.getName());
+            notificationService.sendInvitationEmail(
+                    targetEmail,
+                    project.getName(),
+                    request.role().name(),
+                    currentUser.getEmail(),
+                    invitation.getId()
+            );
+            notificationService.notifyProjectGroup(
+                    projectId,
+                    NotificationType.MEMBER_INVITED,
+                    "Member invited to " + project.getName(),
+                    String.format("%s invited %s as %s to project \"%s\".",
+                            currentUser.getEmail(), targetEmail, request.role(), project.getName()),
+                    "PROJECT",
+                    projectId,
+                    "/projects/" + projectId + "?tab=members",
+                    true
+            );
 
             // Return pending placeholder representation
             return ProjectMemberResponse.builder()
@@ -147,6 +179,18 @@ public class ProjectMemberService {
         member = projectMemberRepository.save(member);
 
         log.info("Updated role of member {} in project {} to {}", memberId, project.getName(), request.role());
+        String memberEmail = member.getUser() != null ? member.getUser().getEmail() : memberId.toString();
+        notificationService.notifyProjectGroup(
+                projectId,
+                NotificationType.MEMBER_ROLE_UPDATED,
+                "Member role updated in " + project.getName(),
+                String.format("%s updated %s's role to %s in project \"%s\".",
+                        currentUser.getEmail(), memberEmail, request.role(), project.getName()),
+                "PROJECT",
+                projectId,
+                "/projects/" + projectId + "?tab=members",
+                true
+        );
         return ProjectMemberResponse.fromEntity(member, false);
     }
 
@@ -168,8 +212,20 @@ public class ProjectMemberService {
             throw new IllegalArgumentException("Cannot remove the primary project owner");
         }
 
+        String removedEmail = member.getUser() != null ? member.getUser().getEmail() : memberId.toString();
         projectMemberRepository.delete(member);
         log.info("Removed member {} from project {}", memberId, project.getName());
+        notificationService.notifyProjectGroup(
+                projectId,
+                NotificationType.MEMBER_REMOVED,
+                "Member removed from " + project.getName(),
+                String.format("%s removed %s from project \"%s\".",
+                        currentUser.getEmail(), removedEmail, project.getName()),
+                "PROJECT",
+                projectId,
+                "/projects/" + projectId + "?tab=members",
+                true
+        );
     }
 
     /**
@@ -189,6 +245,16 @@ public class ProjectMemberService {
 
         projectMemberRepository.delete(member);
         log.info("User {} left project {}", currentUser.getEmail(), project.getName());
+        notificationService.notifyProjectGroup(
+                projectId,
+                NotificationType.MEMBER_REMOVED,
+                "Member left " + project.getName(),
+                String.format("%s left project \"%s\".", currentUser.getEmail(), project.getName()),
+                "PROJECT",
+                projectId,
+                "/projects/" + projectId + "?tab=members",
+                true
+        );
     }
 
     /**
@@ -265,6 +331,17 @@ public class ProjectMemberService {
         invitation.setStatus(InvitationStatus.ACCEPTED);
         projectInvitationRepository.save(invitation);
         log.info("User {} accepted invitation to join project {}", currentUser.getEmail(), invitation.getProject().getName());
+        notificationService.notifyProjectGroup(
+                invitation.getProject().getId(),
+                NotificationType.MEMBER_JOINED,
+                "Member joined " + invitation.getProject().getName(),
+                String.format("%s accepted their invitation and joined project \"%s\" as %s.",
+                        currentUser.getEmail(), invitation.getProject().getName(), invitation.getRole()),
+                "PROJECT",
+                invitation.getProject().getId(),
+                "/projects/" + invitation.getProject().getId() + "?tab=members",
+                true
+        );
     }
 
     /**

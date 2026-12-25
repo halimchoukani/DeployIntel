@@ -13,3 +13,14 @@ ollama:
   model: ${OLLAMA_MODEL:llama3.2:1b}
   connect-timeout-ms: ${OLLAMA_CONNECT_TIMEOUT_MS:5000}
   read-timeout-ms: ${OLLAMA_READ_TIMEOUT_MS:60000}
+
+mail:
+  enabled: ${MAIL_ENABLED:false}
+  host: ${MAIL_HOST:}
+  port: ${MAIL_PORT:587}
+  username: ${MAIL_USERNAME:}
+  password: ${MAIL_PASSWORD:}
+  from: ${MAIL_FROM:noreply@deployintel.io}
+  starttls: ${MAIL_STARTTLS:true}
+  ssl: ${MAIL_SSL:false}
+  app-base-url: ${APP_BASE_URL:http://localhost:3000}

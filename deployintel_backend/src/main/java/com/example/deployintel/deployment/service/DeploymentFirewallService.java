@@ -166,19 +166,28 @@ public class DeploymentFirewallService {
         deployment.setStatus(finalStatus);
         Deployment saved = deploymentRepository.save(deployment);
 
-        // Notify creator
+        // Notify project group (in-app + email)
         NotificationType nType = switch (saved.getDecision()) {
             case BLOCK, OVERRIDE_BLOCK -> NotificationType.DEPLOYMENT_BLOCKED;
             case MANUAL_REVIEW -> NotificationType.MANUAL_REVIEW_REQUIRED;
             default -> NotificationType.ANALYSIS_COMPLETED;
         };
-        notificationService.notify(
-                actor.getId(),
+        notificationService.notifyProjectGroup(
+                saved.getProject().getId(),
                 nType,
                 "Deployment " + saved.getVersion() + " — " + saved.getDecision(),
-                saved.getDecisionReason(),
+                String.format("Project \"%s\" deployment %s evaluated by %s.\nDecision: %s (Risk Score: %s %s).\n%s",
+                        saved.getProject().getName(),
+                        saved.getVersion(),
+                        actor.getEmail(),
+                        saved.getDecision(),
+                        saved.getRiskScore(),
+                        saved.getRiskLevel(),
+                        saved.getDecisionReason()),
                 "DEPLOYMENT",
-                saved.getId()
+                saved.getId(),
+                "/deployments/" + saved.getId(),
+                true
         );
 
         return DeploymentSummaryResponse.from(saved);
@@ -282,17 +291,23 @@ public class DeploymentFirewallService {
                 Map.of("newDecision", targetDecision, "reason", trimmedReason, "override", isOverride)
         );
 
-        if (deployment.getCreatedBy() != null) {
-            notificationService.notify(
-                    deployment.getCreatedBy().getId(),
-                    isOverride ? NotificationType.OVERRIDE_RECORDED
-                            : (targetDecision == DeploymentDecision.ALLOW ? NotificationType.DEPLOYMENT_APPROVED : NotificationType.DEPLOYMENT_BLOCKED),
-                    "Deployment " + deployment.getVersion() + " reviewed: " + targetDecision,
-                    trimmedReason,
-                    "DEPLOYMENT",
-                    deployment.getId()
-            );
-        }
+        notificationService.notifyProjectGroup(
+                deployment.getProject().getId(),
+                isOverride ? NotificationType.OVERRIDE_RECORDED
+                        : (targetDecision == DeploymentDecision.ALLOW ? NotificationType.DEPLOYMENT_APPROVED : NotificationType.DEPLOYMENT_BLOCKED),
+                "Deployment " + deployment.getVersion() + " reviewed: " + targetDecision,
+                String.format("%s reviewed deployment %s in project \"%s\" (%s → %s).\nJustification: %s",
+                        analyst.getEmail(),
+                        deployment.getVersion(),
+                        deployment.getProject().getName(),
+                        previousDecision,
+                        targetDecision,
+                        trimmedReason),
+                "DEPLOYMENT",
+                deployment.getId(),
+                "/deployments/" + deployment.getId(),
+                true
+        );
 
         return toReviewResponse(savedReview);
     }

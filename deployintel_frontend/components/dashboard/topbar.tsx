@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthUser } from "@/hooks/use-auth-user";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { NotificationBell } from "@/components/dashboard/notification-bell";
 
 function getBreadcrumb(pathname: string | null): { section: string; page: string } {
   if (!pathname) return { section: "DeployIntel", page: "Workspace" };
@@ -62,6 +63,7 @@ export function DashboardTopbar() {
 
       {/* Right side */}
       <div className="flex items-center gap-3">
+        <NotificationBell />
         <ThemeToggle />
 
         <div className="h-4 w-px bg-card-border" />

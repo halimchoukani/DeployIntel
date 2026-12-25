@@ -20,6 +20,8 @@ import com.example.deployintel.user.repository.UserRepository;
 import com.example.deployintel.gate.entity.RiskAssessment;
 import com.example.deployintel.gate.entity.RiskLevel;
 import com.example.deployintel.gate.repository.RiskAssessmentRepository;
+import com.example.deployintel.notification.entity.NotificationType;
+import com.example.deployintel.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -42,6 +44,7 @@ public class ReleaseService {
     private final TestRunRepository testRunRepository;
     private final AutomatedReleaseTestService automatedReleaseTestService;
     private final RiskAssessmentRepository riskAssessmentRepository;
+    private final NotificationService notificationService;
 
     /**
      * Creates a new release record and automatically triggers background gate tests.
@@ -86,6 +89,23 @@ public class ReleaseService {
                 project.getId(),
                 release.getVersionNumber(),
                 release.getEnvironment());
+
+        // Notify project group (in-app + email)
+        String authorLabel = author != null ? author.getEmail() : "team member";
+        notificationService.notifyProjectGroup(
+                project.getId(),
+                NotificationType.RELEASE_CREATED,
+                "New release " + release.getVersionNumber() + " — " + project.getName(),
+                String.format("%s created release %s targeting %s on branch %s.\nAutomated security and performance tests have started.",
+                        authorLabel,
+                        release.getVersionNumber(),
+                        release.getEnvironment() != null ? release.getEnvironment().name() : "PRODUCTION",
+                        release.getBranch() != null ? release.getBranch() : project.getDefaultBranch()),
+                "PROJECT",
+                project.getId(),
+                "/projects/" + project.getId() + "?tab=releases",
+                true
+        );
 
         // Trigger automated tests asynchronously after the transaction commits to guarantee database visibility
         UUID finalReleaseId = release.getId();

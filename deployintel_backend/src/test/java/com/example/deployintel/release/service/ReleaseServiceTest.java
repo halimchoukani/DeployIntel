@@ -8,6 +8,7 @@ import com.example.deployintel.gate.entity.TestRunType;
 import com.example.deployintel.gate.repository.RiskAssessmentRepository;
 import com.example.deployintel.gate.repository.TestRunRepository;
 import com.example.deployintel.gate.service.AutomatedReleaseTestService;
+import com.example.deployintel.notification.service.NotificationService;
 import com.example.deployintel.project.entity.Project;
 import com.example.deployintel.project.repository.ProjectRepository;
 import com.example.deployintel.release.dto.CreateReleaseRequest;
@@ -56,6 +57,9 @@ class ReleaseServiceTest {
 
     @Mock
     private TestRunRepository testRunRepository;
+
+    @Mock
+    private NotificationService notificationService;
 
     @Mock
     private RiskAssessmentRepository riskAssessmentRepository;
